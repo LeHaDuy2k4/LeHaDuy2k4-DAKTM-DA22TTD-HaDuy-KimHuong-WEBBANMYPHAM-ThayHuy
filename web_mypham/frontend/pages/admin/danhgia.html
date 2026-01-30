@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quản Lý Đánh Giá - Admin HuongCosmetics</title>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ===== 1. CẤU HÌNH GIAO DIỆN CHUNG (Giống hệt donhang.html) ===== */
+:root{
+  --bg:#faf7fb; --card:#ffffff; --muted:#7b7b8a;
+  --accent:#d63384; --accent-2:#ff6b6b;
+  --sidebar-width: 260px; --shadow: 0 4px 20px rgba(0,0,0,0.05);
+  font-family: "Inter", sans-serif;
+}
+*{box-sizing:border-box}
+body{ margin:0; min-height:100vh; background:var(--bg); color:#333; display:flex; }
+
+/* Sidebar */
+.sidebar{ position:fixed; top:0; left:0; bottom:0; width:var(--sidebar-width); background:var(--card); border-right:1px solid rgba(0,0,0,0.05); display:flex; flex-direction:column; padding:20px; z-index:100; overflow-y:auto; }
+.brand{ display:flex; align-items:center; gap:10px; margin-bottom:25px; padding-bottom:15px; border-bottom:1px solid #f0f0f0; }
+.logo{ width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:white; font-weight:800; font-size:18px; display:grid; place-items:center; }
+.brand h1{ margin:0; font-size:20px; font-weight:800; }
+.menu{ display:flex; flex-direction:column; gap:4px; flex:1; }
+.menu-label{ font-size:11px; text-transform:uppercase; color:#aaa; margin:15px 0 5px 10px; font-weight:700; }
+.menu-item{ display:flex; align-items:center; gap:14px; padding:12px 16px; text-decoration:none; color:var(--muted); font-weight:600; font-size:14px; border-radius:10px; transition:all 0.2s; }
+.menu-item:hover{ background:rgba(214,51,132,0.05); color:var(--accent); }
+.menu-item.active{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; box-shadow:0 4px 12px rgba(214,51,132,0.3); }
+.menu-item i{ width:20px; text-align:center; }
+.main-content{ flex:1; margin-left:var(--sidebar-width); padding:30px; }
+
+/* ===== 2. CSS RIÊNG CHO TRANG ĐÁNH GIÁ ===== */
+.page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+.page-title { font-size:24px; font-weight:700; margin:0; }
+
+.toolbar { display:flex; gap:15px; background:var(--card); padding:15px; border-radius:12px; box-shadow:var(--shadow); margin-bottom:20px; align-items: center; }
+.search-box { flex:1; position:relative; }
+.search-box input { width:100%; padding:10px 10px 10px 35px; border:1px solid #eee; border-radius:8px; outline:none; }
+.search-box i { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#aaa; }
+.status-filter { padding: 10px; border: 1px solid #eee; border-radius: 8px; outline: none; font-family: inherit; color: var(--text); cursor: pointer; min-width: 150px; }
+
+/* Bảng dữ liệu */
+.table-container { background:var(--card); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; }
+table { width:100%; border-collapse:collapse; }
+th, td { padding:16px; text-align:left; border-bottom:1px solid #f0f0f0; }
+th { background:#f9f9f9; color:var(--muted); font-size:13px; text-transform:uppercase; font-weight:700; }
+td { font-size:14px; vertical-align:middle; }
+
+/* Custom cho cột sản phẩm */
+.product-mini { display: flex; align-items: center; gap: 12px; }
+.product-mini img { width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid #eee; }
+.product-name { font-weight: 600; font-size: 14px; color: #333; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Custom cho cột đánh giá */
+.rating-stars { color: #f59e0b; font-size: 13px; letter-spacing: 1px; }
+.comment-box { background: #f8f9fa; padding: 8px 12px; border-radius: 8px; font-style: italic; color: #555; font-size: 13px; margin-top: 4px; border-left: 3px solid #ddd; }
+.date-text { font-size: 11px; color: #999; margin-top: 4px; display: block; }
+
+/* Nút xóa */
+.btn-delete {
+  background: #fee2e2; color: #dc2626; border: none; padding: 8px 12px;
+  border-radius: 8px; cursor: pointer; font-size: 13px; transition: 0.2s;
+  display: flex; align-items: center; gap: 6px; font-weight: 600;
+}
+.btn-delete:hover { background: #dc2626; color: white; }
+
+.btn-update { 
+    background: var(--accent); color: white; border: none; padding: 8px 12px; 
+    border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; 
+    transition: 0.2s; display: flex; align-items: center; gap: 4px;
+}
+
+.loading { text-align:center; padding:40px; color:var(--muted); }
+</style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">HC</div>
+      <h1>Admin</h1>
+    </div>
+
+    <nav class="menu">
+      <div class="menu-label">Quản lý</div>
+      <a href="./admin.html" class="menu-item">
+        <i class="fa-solid fa-house"></i> <span>Tổng quan</span>
+      </a>
+      <a href="./danhmuc.html" class="menu-item">
+        <i class="fa-solid fa-layer-group"></i> <span>Danh mục</span>
+      </a>
+      <a href="./thuonghieu.html" class="menu-item">
+        <i class="fa-solid fa-tags"></i> <span>Thương hiệu</span>
+      </a>
+      <a href="./sanpham.html" class="menu-item">
+        <i class="fa-solid fa-bottle-droplet"></i> <span>Sản phẩm</span>
+      </a>
+      <div class="menu-label">Hoạt động</div>
+      <a href="./danhgia.html" class="menu-item active">
+        <i class="fa-solid fa-star"></i> <span>Đánh giá</span>
+      </a>
+      <a href="./donhang.html" class="menu-item">
+        <i class="fa-solid fa-bag-shopping"></i> <span>Đơn hàng</span>
+      </a>
+      <a href="./nguoidung.html" class="menu-item">
+        <i class="fa-solid fa-users"></i> <span>Người dùng</span>
+      </a>
+      <a href="./lienhe.html" class="menu-item">
+        <i class="fa-solid fa-envelope"></i> <span>Liên hệ</span>
+      </a>
+      <a href="./trinhchieu.html" class="menu-item">
+        <i class="fa-solid fa-chalkboard"></i>
+        <span>Trình chiếu</span>
+      </a>
+
+      <div class="menu-label">Hệ thống</div>
+      <a href="../trangchu.html" class="menu-item">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i> <span>Xem Website</span>
+      </a>
+      <a href="#" onclick="handleLogout()" class="menu-item" style="color:var(--accent-2);">
+        <i class="fa-solid fa-right-from-bracket"></i> <span>Đăng xuất</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    
+    <div class="page-header">
+      <h2 class="page-title">Quản Lý Đánh Giá</h2>
+      <button onclick="loadReviews()" class="btn-update" style="background:white; color:#333; border:1px solid #ddd;">
+        <i class="fa-solid fa-rotate"></i> Làm mới
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Tìm theo tên sản phẩm hoặc tên khách...">
+      </div>
+      
+      <select id="filterRating" class="status-filter" onchange="handleFilter()">
+          <option value="all">Tất cả số sao</option>
+          <option value="5">5 Sao (Tuyệt vời)</option>
+          <option value="4">4 Sao (Tốt)</option>
+          <option value="3">3 Sao (Bình thường)</option>
+          <option value="2">2 Sao (Tệ)</option>
+          <option value="1">1 Sao (Rất tệ)</option>
+      </select>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th width="30%">Sản phẩm</th>
+            <th width="15%">Khách hàng</th>
+            <th width="15%">Đánh giá</th>
+            <th width="30%">Nội dung</th>
+            <th width="10%">Hành động</th>
+          </tr>
+        </thead>
+        <tbody id="reviewTable">
+            <tr><td colspan="5" class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+<script>
+const API_BASE = "http://localhost:5000/api";
+const token = localStorage.getItem("token");
+let allReviews = []; 
+
+function checkAuth() {
+  const userStr = localStorage.getItem("user");
+  if (!userStr || !token) {
+    window.location.href = "../dangnhap.html";
+    return null;
+  }
+  const user = JSON.parse(userStr);
+  if (!user.isAdmin && user.quyen !== 1) {
+    alert("Bạn không có quyền truy cập!");
+    window.location.href = "../trangchu.html";
+    return null;
+  }
+}
+
+// 1. TẢI DANH SÁCH ĐÁNH GIÁ
+async function loadReviews() {
+    checkAuth();
+    const tbody = document.getElementById('reviewTable');
+    tbody.innerHTML = `<tr><td colspan="5" class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>`;
+
+    try {
+        const res = await fetch(`${API_BASE}/sanpham/admin/reviews`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (!res.ok) throw new Error("Lỗi tải dữ liệu");
+        
+        allReviews = await res.json();
+        renderTable(allReviews);
+
+    } catch (e) {
+        console.error(e);
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:red; padding:20px">Lỗi kết nối server</td></tr>`;
+    }
+}
+
+// 2. VẼ SAO
+function renderStars(rating) {
+    let stars = '';
+    for (let i = 1; i <= 5; i++) {
+        if (i <= rating) stars += '<i class="fa-solid fa-star"></i>';
+        else stars += '<i class="fa-regular fa-star"></i>';
+    }
+    return stars;
+}
+
+// 3. VẼ BẢNG
+function renderTable(reviews) {
+    const tbody = document.getElementById('reviewTable');
+    tbody.innerHTML = "";
+
+    if (reviews.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px">Chưa có đánh giá nào.</td></tr>`;
+        return;
+    }
+
+    reviews.forEach(r => {
+        const date = new Date(r.createdAt).toLocaleString('vi-VN');
+        
+        const row = `
+            <tr>
+                <td>
+                    <div class="product-mini">
+                        <img src="${r.productImage || 'https://via.placeholder.com/50'}" alt="">
+                        <div class="product-name" title="${r.productName}">${r.productName}</div>
+                    </div>
+                </td>
+                <td>
+                    <div style="font-weight:600;">${r.userName}</div>
+                </td>
+                <td>
+                    <div class="rating-stars">${renderStars(r.rating)}</div>
+                </td>
+                <td>
+                    <div class="comment-box">"${r.comment}"</div>
+                    <span class="date-text">${date}</span>
+                </td>
+                <td>
+                    <button class="btn-delete" onclick="deleteReview('${r.productId}', '${r._id}')" title="Xóa đánh giá này">
+                        <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                </td>
+            </tr>
+        `;
+        tbody.innerHTML += row;
+    });
+}
+
+// 4. XÓA ĐÁNH GIÁ
+async function deleteReview(productId, reviewId) {
+    if(!confirm("⚠️ Bạn có chắc muốn xóa đánh giá này không?")) return;
+
+    try {
+        // Gọi API xóa (Route backend: /api/sanpham/reviews/:productId/:reviewId)
+        const res = await fetch(`${API_BASE}/sanpham/reviews/${productId}/${reviewId}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (res.ok) {
+            alert("✅ Đã xóa đánh giá!");
+            loadReviews(); // Tải lại bảng
+        } else {
+            const data = await res.json();
+            alert(data.message || "❌ Lỗi khi xóa");
+        }
+    } catch(e) { 
+        console.error(e);
+        alert("Lỗi kết nối server");
+    }
+}
+
+// 5. TÌM KIẾM & LỌC
+function handleFilter() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const ratingFilter = document.getElementById('filterRating').value;
+
+    const filtered = allReviews.filter(r => {
+        const pName = r.productName?.toLowerCase() || "";
+        const uName = r.userName?.toLowerCase() || "";
+        
+        const matchSearch = pName.includes(search) || uName.includes(search);
+        
+        // So sánh số sao (lưu ý ép kiểu về String hoặc Number để so sánh)
+        const matchRating = ratingFilter === 'all' || r.rating.toString() === ratingFilter;
+        
+        return matchSearch && matchRating;
+    });
+
+    renderTable(filtered);
+}
+
+function handleLogout() {
+  if (confirm("Đăng xuất?")) {
+    localStorage.clear();
+    window.location.href = "../dangnhap.html";
+  }
+}
+
+document.getElementById('searchInput').addEventListener('input', handleFilter);
+document.addEventListener("DOMContentLoaded", loadReviews);
+
+</script>
+
+</body>
+</html>

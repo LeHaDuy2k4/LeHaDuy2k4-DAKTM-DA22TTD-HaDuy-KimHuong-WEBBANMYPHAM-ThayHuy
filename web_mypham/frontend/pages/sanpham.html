@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sản phẩm - HuongCosmetics</title>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ===== 1. CẤU HÌNH GIAO DIỆN CHUNG ===== */
+:root {
+  --bg: #faf7fb; --card: #ffffff; --text: #333333; --muted: #7b7b8a;
+  --accent: #d63384; --accent-2: #ff6b6b; --shadow: 0 6px 18px rgba(22, 22, 40, 0.08);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: linear-gradient(180deg, #fff, var(--bg)); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.35; }
+
+/* ===== 2. TOPBAR & MENU ===== */
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 30px; position: sticky; top: 0; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(0, 0, 0, 0.05); z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+.brand { display: flex; gap: 12px; align-items: center; }
+.logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px; }
+.brand-info h1 { margin: 0; font-size: 22px; font-weight: 800; background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.brand-info h1 a { text-decoration: none; cursor: pointer; }
+.muted-text { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+/* Menu */
+.nav { display: flex; gap: 24px; height: 100%; align-items: center; }
+.nav-link { color: var(--muted); font-weight: 600; text-decoration: none; font-size: 15px; transition: color 0.2s; padding: 8px 0; }
+.nav-link:hover, .nav-link.active { color: var(--accent); }
+
+/* Actions */
+.actions { display: flex; gap: 16px; align-items: center; }
+.search-box { display: flex; align-items: center; background: #f1f1f1; padding: 8px 16px; border-radius: 99px; transition: all 0.2s; border: 1px solid transparent; }
+.search-box:focus-within { background: white; border-color: var(--accent); box-shadow: 0 4px 12px rgba(214, 51, 132, 0.1); }
+.search-box input { border: none; background: transparent; outline: none; font-size: 14px; width: 180px; color: var(--text); }
+.search-btn { cursor: pointer; font-size: 16px; opacity: 0.6; transition: 0.2s; }
+.search-btn:hover { opacity: 1; color: var(--accent); }
+
+.icon-btn { border: 0; background: transparent; cursor: pointer; font-size: 20px; position: relative; padding: 4px; transition: transform 0.2s; }
+.icon-btn:hover { transform: scale(1.1); color: var(--accent); }
+.cart-badge { position: absolute; top: -2px; right: -4px; background: var(--accent); color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; border: 2px solid white; }
+
+.login-btn { color: var(--accent); font-weight: 700; text-decoration: none; border: 1px solid var(--accent); padding: 8px 16px; border-radius: 20px; transition: all 0.2s; }
+.login-btn:hover { background: var(--accent); color: white; }
+
+.user-chip { padding: 6px 14px; border-radius: 99px; background: #f1f1f1; color: #333; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: all 0.2s; }
+.user-chip:hover { background: #e0e0e0; color: var(--accent); cursor: pointer; }
+
+.btn-admin { background: var(--accent); color: white; text-decoration: none; font-size: 13px; padding: 6px 12px; border-radius: 20px; display: flex; align-items: center; gap: 4px; }
+.btn-logout { background: white; border: 1px solid #ddd; color: #555; cursor: pointer; padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 13px; margin-left: 8px; }
+.btn-logout:hover { border-color: var(--accent-2); color: var(--accent-2); }
+
+/* ===== 3. LAYOUT DANH SÁCH SẢN PHẨM ===== */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px; width: 100%; }
+
+.shop-layout { margin-top: 30px; margin-bottom: 60px; display: block; }
+
+.shop-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #eee; }
+.shop-title { font-size: 24px; font-weight: 700; margin: 0; color: var(--text); }
+.active-filter { font-size: 14px; color: var(--accent); font-weight: 600; background: rgba(214, 51, 132, 0.1); padding: 4px 10px; border-radius: 6px; }
+
+/* Grid Sản phẩm */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+
+.card { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); transition: transform 0.2s; display: flex; flex-direction: column; text-decoration: none; color: inherit; position: relative; }
+.card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+
+/* Link bao quanh */
+.product-link { text-decoration: none; color: inherit; display: block; flex: 1; display: flex; flex-direction: column; }
+
+.product-media { height: 220px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: #f8f8f8; margin-bottom: 12px; position: relative;}
+.product-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+.card:hover .product-media img { transform: scale(1.05); }
+
+.card-body { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.title { font-weight: 600; font-size: 15px; color: var(--text); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.2s; height: 42px; }
+.card:hover .title { color: var(--accent); }
+
+.brand-name { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+
+/* Styles Giá & Giảm giá */
+.price-row { display: flex; align-items: center; gap: 8px; margin-top: auto; flex-wrap: wrap; }
+.price { font-weight: 800; color: var(--accent); font-size: 17px; }
+.price-old { text-decoration: line-through; color: #aaa; font-size: 13px; font-weight: 500; }
+.badge-sale { background: #fee2e2; color: #dc2626; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+
+.btn-add { margin-top: 12px; width: 100%; padding: 10px; border-radius: 10px; border: none; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: white; font-weight: 600; cursor: pointer; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-add:hover { opacity: 0.9; }
+
+/* Empty State */
+.empty-state { grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: white; border-radius: 16px; box-shadow: var(--shadow); }
+.empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+.empty-text { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.empty-sub { color: var(--muted); font-size: 14px; }
+.btn-back { display: inline-block; margin-top: 20px; padding: 10px 20px; border: 1px solid var(--accent); border-radius: 99px; text-decoration: none; color: var(--accent); font-weight: 600; transition: 0.2s; }
+.btn-back:hover { background: var(--accent); color: white; }
+
+/* ===== FOOTER STYLE ===== */
+.main-footer {
+    background-color: white;
+    border-top: 1px solid #eee;
+    padding-top: 60px;
+    margin-top: auto; /* Đẩy footer xuống đáy nếu nội dung ngắn */
+    color: var(--text);
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+    gap: 40px;
+    padding-bottom: 40px;
+}
+
+.footer-col h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--text);
+}
+
+.footer-desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 15px;
+    margin-bottom: 20px;
+}
+
+/* Links List */
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li {
+    margin-bottom: 12px;
+}
+
+.footer-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.footer-links a:hover {
+    color: var(--accent);
+    padding-left: 5px; /* Hiệu ứng di chuyển nhẹ */
+}
+
+/* Contact Info */
+.contact-info p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.contact-info i {
+    color: var(--accent);
+    width: 20px;
+}
+
+/* Social Icons */
+.social-links {
+    display: flex;
+    gap: 12px;
+}
+
+.social-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f1f1f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.social-btn:hover {
+    background: var(--accent);
+    color: white;
+    transform: translateY(-3px);
+}
+
+/* Bottom Bar */
+.footer-bottom {
+    border-top: 1px solid #f0f0f0;
+    padding: 20px 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* Responsive Footer */
+@media (max-width: 768px) {
+    .footer-content {
+        grid-template-columns: 1fr; /* Chuyển thành 1 cột trên mobile */
+        gap: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">HC</div>
+    <div class="brand-info">
+      <h1 class="brand-title"><a href="./trangchu.html">HuongCosmetics</a></h1>
+      <div class="muted-text">Mỹ phẩm chính hãng • Uy tín</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a href="./danhmuc.html" class="nav-link">Danh mục</a>
+    <a href="./sanpham.html" class="nav-link active" style="color: var(--accent);">Sản phẩm</a>
+    <a href="./thuonghieu.html" class="nav-link">Thương hiệu</a>
+    
+    <a href="./lienhe.html" class="nav-link">Liên hệ</a>
+  </nav>
+
+  <div class="actions">
+    <div class="search-box">
+        <input id="searchInput" placeholder="Tìm sản phẩm..." />
+        <span class="search-btn" onclick="handleSearch()">
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </span>
+    </div>
+
+    <button class="icon-btn" onclick="window.location.href='./giohang.html'" title="Xem giỏ hàng">
+        <i class="fa-solid fa-cart-arrow-down"></i>
+        <span id="cartCount" class="cart-badge">0</span>
+    </button>
+
+    <a href="./dangnhap.html" id="loginLink" class="login-btn">Đăng nhập</a>
+    <div id="userActionsArea" style="display: flex; gap: 8px; align-items: center;"></div>
+  </div>
+</div>
+
+<div class="container shop-layout">
+  <div class="shop-header">
+    <div>
+        <h3 id="currentFilterTitle" class="shop-title">Tất cả sản phẩm</h3>
+        <div id="filterStatus" style="display:none; margin-top:5px;"></div>
+    </div>
+    <button id="clearFilterBtn" onclick="clearFilters()" style="display:none; border:0; background:none; color:var(--muted); cursor:pointer; font-size:13px; text-decoration:underline;">
+        Xóa bộ lọc
+    </button>
+  </div>
+
+  <div class="grid" id="shopGrid"></div>
+</div>
+
+<footer class="main-footer">
+    <div class="container">
+        <div class="footer-content">
+            
+            <div class="footer-col">
+                <div class="brand">
+                    <div class="logo">HC</div>
+                    <div class="brand-info">
+                        <h1 class="brand-title" style="font-size: 20px;">HuongCosmetics</h1>
+                    </div>
+                </div>
+                <p class="footer-desc">
+                    Nơi vẻ đẹp thăng hoa. Chúng tôi cam kết mang đến những sản phẩm mỹ phẩm chính hãng, an toàn và chất lượng nhất cho phái đẹp.
+                </p>
+                <div class="social-links">
+                    <a href="#" class="social-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="social-btn"><i class="fa-brands fa-tiktok"></i></a>
+                    <a href="#" class="social-btn"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h3>Về chúng tôi</h3>
+                <ul class="footer-links">
+                    <li><a href="./trangchu.html">Trang chủ</a></li>
+                    <li><a href="./gioithieu.html">Giới thiệu</a></li>
+                    <li><a href="./sanpham.html">Sản phẩm</a></li>
+                    
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Chính sách</h3>
+                <ul class="footer-links">
+                    <li><a href="./chinhsachbaomat.html">Chính sách bảo mật</a></li>
+                    <li><a href="./dieukhoangdichvu.html">Điều khoản dịch vụ</a></li>
+                  
+                    <li><a href="./huongdanmuahang.html">Hướng dẫn mua hàng</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Liên hệ</h3>
+                <div class="contact-info">
+                    <p><i class="fa-solid fa-location-dot"></i> Vĩnh Long, Việt Nam</p>
+                    <p><i class="fa-solid fa-phone"></i> 0912.345.678</p>
+                    <p><i class="fa-solid fa-envelope"></i> support@huongcosmetics.com</p>
+                    <p><i class="fa-solid fa-clock"></i> 8:00 - 22:00 (Hàng ngày)</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            © <span id="year"></span> HuongCosmetics. All rights reserved. | Thiết kế bởi Hà Duy và Kim Hương.
+        </div>
+    </div>
+</footer>
+
+<script>
+    const API_BASE = 'http://localhost:5000/api'; 
+    const API_SP = `${API_BASE}/sanpham`;
+
+    let currentFilter = { category: 'Tất cả', brand: 'Tất cả' };
+    let cart = {}; 
+
+    function formatVND(n){
+        return n?.toLocaleString('vi-VN', {style:'currency', currency:'VND'});
+    }
+
+    // 1. KHỞI CHẠY (GỘP CHUNG)
+    document.addEventListener("DOMContentLoaded", () => {
+        if(document.getElementById("year")) document.getElementById("year").textContent = new Date().getFullYear();
+        
+        updateAuthUI();
+        syncCurrentUser(); 
+        updateGlobalCartCount();
+
+        const params = new URLSearchParams(window.location.search);
+        
+        if(params.has('search')) {
+            const searchQ = decodeURIComponent(params.get('search'));
+            document.getElementById('searchInput').value = searchQ;
+            loadProducts(searchQ);
+        } else {
+            if(params.has('category')) currentFilter.category = decodeURIComponent(params.get('category'));
+            if(params.has('brand')) currentFilter.brand = decodeURIComponent(params.get('brand'));
+            
+            updateHeaderUI();
+            loadProducts();
+        }
+    });
+
+    // 2. UI HEADER
+    function updateHeaderUI() {
+        let title = "Tất cả sản phẩm";
+        let statusHtml = "";
+        const clearBtn = document.getElementById('clearFilterBtn');
+
+        if(currentFilter.category !== 'Tất cả') {
+            title = currentFilter.category;
+            statusHtml = `<span class="active-filter">Danh mục: ${currentFilter.category}</span>`;
+        }
+        
+        if(currentFilter.brand !== 'Tất cả') {
+            if (title === "Tất cả sản phẩm") title = currentFilter.brand;
+            else title += ` - ${currentFilter.brand}`;
+            statusHtml += ` <span class="active-filter" style="margin-left:5px">Thương hiệu: ${currentFilter.brand}</span>`;
+        }
+
+        document.getElementById('currentFilterTitle').textContent = title;
+        
+        const statusDiv = document.getElementById('filterStatus');
+        if(statusHtml) {
+            statusDiv.innerHTML = statusHtml;
+            statusDiv.style.display = 'block';
+            clearBtn.style.display = 'block';
+        } else {
+            statusDiv.style.display = 'none';
+            clearBtn.style.display = 'none';
+        }
+    }
+
+    // 3. TẢI SẢN PHẨM
+    async function loadProducts(searchTerm = '') {
+        const grid = document.getElementById('shopGrid');
+        try {
+            grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#888; padding:40px;">⏳ Đang tải dữ liệu...</p>';
+            
+            const params = new URLSearchParams();
+            if(currentFilter.category !== 'Tất cả') params.append('category', currentFilter.category);
+            if(currentFilter.brand !== 'Tất cả') params.append('brand', currentFilter.brand);
+            if(searchTerm) params.append('search', searchTerm);
+            
+            const res = await fetch(`${API_SP}?${params.toString()}`);
+            const products = await res.json();
+
+            renderGrid(products);
+        } catch (e) {
+            console.error("Lỗi:", e);
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">⚠️</div>
+                    <div class="empty-text">Lỗi kết nối máy chủ</div>
+                    <div class="empty-sub">Vui lòng kiểm tra lại đường truyền internet.</div>
+                </div>
+            `;
+        }
+    }
+
+    // 4. HIỂN THỊ SẢN PHẨM (LOGIC GIÁ GIẢM)
+    function renderGrid(products) {
+        const grid = document.getElementById('shopGrid');
+        
+        if(!products || products.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📦</div>
+                    <div class="empty-text">Hiện chưa có sản phẩm</div>
+                    <div class="empty-sub">Vui lòng quay lại sau hoặc chọn mục khác.</div>
+                    <a href="sanpham.html" onclick="clearFilters(); return false;" class="btn-back">Xem tất cả</a>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = products.map(p => {
+            const tenTH = p.thuongHieu ? p.thuongHieu.tenTH : 'Hãng khác';
+            const hinhAnh = p.hinhAnh || 'https://via.placeholder.com/300?text=No+Image';
+            const detailLink = `./chitiet.html?id=${p._id}`;
+
+            // 🔥 LOGIC HIỂN THỊ GIÁ CÓ KHUYẾN MÃI
+            let priceHtml = `<div class="price">${formatVND(p.donGia)}</div>`;
+            
+            if (p.giaGoc && p.giaGoc > p.donGia) {
+                const percent = Math.round(((p.giaGoc - p.donGia) / p.giaGoc) * 100);
+                priceHtml = `
+                    <div class="price-row">
+                        <div class="price">${formatVND(p.donGia)}</div>
+                        <div class="price-old">${formatVND(p.giaGoc)}</div>
+                        <div class="badge-sale">-${percent}%</div>
+                    </div>
+                `;
+            } else {
+                // Không giảm giá thì vẫn giữ layout để nút không bị nhảy
+                priceHtml = `<div class="price-row"><div class="price">${formatVND(p.donGia)}</div></div>`;
+            }
+
+            return `
+            <article class="card">
+                <a href="${detailLink}" class="product-link">
+                    <div class="product-media">
+                         <img src="${hinhAnh}" alt="${p.tenSP}">
+                    </div>
+                    <div class="card-body">
+                        <div class="brand-name">${tenTH}</div>
+                        <div class="title">${p.tenSP}</div>
+                        ${priceHtml}
+                    </div>
+                </a>
+                
+                <div style="padding-top: 10px;">
+                    <button class="btn-add" onclick="addToCart('${p._id}', '${p.tenSP}')">
+                        <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ
+                    </button>
+                </div>
+            </article>
+            `;
+        }).join('');
+    }
+
+    // 5. CÁC TÍNH NĂNG KHÁC
+    function clearFilters() {
+        currentFilter = { category: 'Tất cả', brand: 'Tất cả' };
+        window.history.pushState({}, '', window.location.pathname);
+        document.getElementById('searchInput').value = '';
+        updateHeaderUI();
+        loadProducts();
+    }
+
+    let timeout = null;
+    document.getElementById('searchInput').addEventListener('input', (e)=>{
+        clearTimeout(timeout);
+        timeout = setTimeout(() => loadProducts(e.target.value), 500);
+    });
+
+    function handleSearch() {
+        const query = document.getElementById('searchInput').value;
+        if (query) window.location.href = `./sanpham.html?search=${encodeURIComponent(query)}`;
+    }
+    document.getElementById('searchInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') handleSearch(); });
+
+    /* ======================================================
+       6. THÊM VÀO GIỎ HÀNG
+       ====================================================== */
+    async function addToCart(id, name) {
+        const token = localStorage.getItem("token");
+        if (!token) {
+            alert("Vui lòng đăng nhập!");
+            window.location.href = "./dangnhap.html";
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_BASE}/giohang`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ productId: id, quantity: 1 })
+            });
+
+            if (res.ok) {
+                alert(`Đã thêm "${name}" vào giỏ hàng!`);
+                updateGlobalCartCount(); 
+            } else {
+                alert("Lỗi khi thêm vào giỏ");
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    /* ======================================================
+       7. CÁC HÀM AUTH & MENU (ĐỒNG BỘ)
+       ====================================================== */
+    async function updateGlobalCartCount() {
+        const token = localStorage.getItem("token");
+        const badge = document.getElementById('cartCount');
+
+        if (!token || !badge) {
+            if(badge) badge.textContent = 0;
+            return;
+        }
+
+        try {
+            const res = await fetch('http://localhost:5000/api/giohang', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                let uniqueItems = 0;
+                if (data && data.products) {
+                    uniqueItems = data.products.length; 
+                }
+                badge.textContent = uniqueItems;
+            }
+        } catch (error) {
+            console.error("Lỗi cập nhật badge giỏ hàng:", error);
+        }
+    }
+
+    function updateAuthUI() {
+        const token = localStorage.getItem("token");
+        const loginLink = document.getElementById("loginLink");
+        const userArea = document.getElementById("userActionsArea");
+
+        if (!token) {
+            loginLink.style.display = "inline-flex";
+            userArea.innerHTML = "";
+            return;
+        }
+        loginLink.style.display = "none";
+        let user = {};
+        try { user = JSON.parse(localStorage.getItem("user") || "{}"); } catch(e) {}
+        
+        const displayName = user?.fullname || user?.username || "Khách hàng";
+        const isAdmin = (user?.isAdmin === true) || (user?.quyen === 1);
+
+        userArea.innerHTML = `
+            ${isAdmin ? `<a href="./admin/admin.html" class="btn-admin">🛠 Quản trị</a>` : ""}
+            
+            <a href="./nguoidung.html" class="user-chip" style="margin-left:8px" title="Xem hồ sơ của tôi">
+                👤 ${displayName}
+            </a>
+
+            <button onclick="handleLogout()" class="btn-logout" title="Đăng xuất">Đăng xuất</button>
+        `;
+    }
+
+    function handleLogout() {
+        if (confirm("Bạn có chắc chắn muốn đăng xuất không?")) {
+            localStorage.clear();
+            window.location.href = "./trangchu.html";
+        }
+    }
+
+    // 🔥 HÀM ĐỒNG BỘ USER
+    async function syncCurrentUser() {
+        const token = localStorage.getItem("token");
+        let localUser = {};
+        try { localUser = JSON.parse(localStorage.getItem("user") || "{}"); } catch(e) {}
+        
+        if (!token || !localUser._id) return;
+
+        try {
+            const res = await fetch(`http://localhost:5000/api/nguoidung/${localUser._id}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (res.ok) {
+                const freshUser = await res.json();
+                localStorage.setItem("user", JSON.stringify(freshUser));
+                updateAuthUI(); 
+            }
+        } catch (error) {
+            console.error("Lỗi đồng bộ user:", error);
+        }
+    }
+</script>
+
+</body>
+</html>

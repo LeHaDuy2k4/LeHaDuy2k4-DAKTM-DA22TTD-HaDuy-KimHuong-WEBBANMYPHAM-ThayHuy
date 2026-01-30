@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quản Lý Đơn Hàng - Admin HuongCosmetics</title>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ===== 1. CẤU HÌNH GIAO DIỆN CHUNG ===== */
+:root{
+  --bg:#faf7fb; --card:#ffffff; --muted:#7b7b8a;
+  --accent:#d63384; --accent-2:#ff6b6b;
+  --sidebar-width: 260px; --shadow: 0 4px 20px rgba(0,0,0,0.05);
+  font-family: "Inter", sans-serif;
+}
+*{box-sizing:border-box}
+body{ margin:0; min-height:100vh; background:var(--bg); color:#333; display:flex; }
+
+/* Sidebar */
+.sidebar{ position:fixed; top:0; left:0; bottom:0; width:var(--sidebar-width); background:var(--card); border-right:1px solid rgba(0,0,0,0.05); display:flex; flex-direction:column; padding:20px; z-index:100; overflow-y:auto; }
+.brand{ display:flex; align-items:center; gap:10px; margin-bottom:25px; padding-bottom:15px; border-bottom:1px solid #f0f0f0; }
+.logo{ width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:white; font-weight:800; font-size:18px; display:grid; place-items:center; }
+.brand h1{ margin:0; font-size:20px; font-weight:800; }
+.menu{ display:flex; flex-direction:column; gap:4px; flex:1; }
+.menu-label{ font-size:11px; text-transform:uppercase; color:#aaa; margin:15px 0 5px 10px; font-weight:700; }
+.menu-item{ display:flex; align-items:center; gap:14px; padding:12px 16px; text-decoration:none; color:var(--muted); font-weight:600; font-size:14px; border-radius:10px; transition:all 0.2s; }
+.menu-item:hover{ background:rgba(214,51,132,0.05); color:var(--accent); }
+.menu-item.active{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; box-shadow:0 4px 12px rgba(214,51,132,0.3); }
+.menu-item i{ width:20px; text-align:center; }
+.main-content{ flex:1; margin-left:var(--sidebar-width); padding:30px; }
+
+/* ===== 2. CSS RIÊNG CHO TRANG ĐƠN HÀNG ===== */
+.page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+.page-title { font-size:24px; font-weight:700; margin:0; }
+
+.toolbar { display:flex; gap:15px; background:var(--card); padding:15px; border-radius:12px; box-shadow:var(--shadow); margin-bottom:20px; align-items: center; }
+.search-box { flex:1; position:relative; }
+.search-box input { width:100%; padding:10px 10px 10px 35px; border:1px solid #eee; border-radius:8px; outline:none; }
+.search-box i { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#aaa; }
+.status-filter { padding: 10px; border: 1px solid #eee; border-radius: 8px; outline: none; font-family: inherit; color: var(--text); cursor: pointer; }
+
+/* Bảng dữ liệu */
+.table-container { background:var(--card); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; }
+table { width:100%; border-collapse:collapse; }
+th, td { padding:16px; text-align:left; border-bottom:1px solid #f0f0f0; }
+th { background:#f9f9f9; color:var(--muted); font-size:13px; text-transform:uppercase; font-weight:700; }
+td { font-size:14px; vertical-align:middle; }
+
+.order-id { font-family: monospace; background: #f3f3f3; padding: 4px 8px; border-radius: 4px; font-size: 12px; color: #555; }
+.customer-info div { font-weight: 600; color: #333; }
+.customer-info span { font-size: 13px; color: var(--muted); }
+.price-text { font-weight: 700; color: var(--accent); }
+
+/* Select trạng thái */
+.status-select { 
+    padding: 6px 10px; border-radius: 6px; border: 1px solid #ddd; 
+    font-size: 13px; font-weight: 600; cursor: pointer; outline: none;
+    background-color: white; width: 140px;
+}
+/* Màu sắc dựa trên data-val (được JS cập nhật) */
+.status-select[data-val="Chờ xác nhận"] { color: #d97706; border-color: #fcd34d; background: #fffbeb; }
+.status-select[data-val="Đang giao"] { color: #2563eb; border-color: #bfdbfe; background: #eff6ff; }
+.status-select[data-val="Đã giao"] { color: #059669; border-color: #a7f3d0; background: #ecfdf5; }
+.status-select[data-val="Đã hủy"] { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+/* 🔥 CSS Mới cho Trả hàng */
+.status-select[data-val="Yêu cầu trả hàng"] { color: #9333ea; border-color: #d8b4fe; background: #faf5ff; }
+.status-select[data-val="Đã trả hàng"] { color: #6b7280; border-color: #d1d5db; background: #f9fafb; }
+
+.status-select:disabled {
+    opacity: 0.8; cursor: not-allowed;
+}
+
+/* Box hiển thị lý do trả hàng */
+.return-reason-box {
+    margin-top: 8px; font-size: 12px; background: #fff7ed; 
+    border: 1px dashed #fdba74; padding: 8px; border-radius: 6px; color: #9a3412;
+}
+
+/* Action Buttons */
+.action-buttons { display: flex; gap: 8px; }
+
+.btn-update { 
+    background: var(--accent); color: white; border: none; padding: 8px 12px; 
+    border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; 
+    transition: 0.2s; display: flex; align-items: center; gap: 4px;
+}
+.btn-update:hover { background: var(--accent-2); transform: translateY(-2px); }
+
+/* Nút duyệt/từ chối trả hàng */
+.btn-approve { background: #10b981; color: white; border: none; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }
+.btn-reject { background: #ef4444; color: white; border: none; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }
+
+.btn-delete {
+    background: #fee2e2; color: #dc2626; border: none; padding: 8px 12px;
+    border-radius: 8px; cursor: pointer; font-size: 13px; transition: 0.2s;
+}
+.btn-delete:hover { background: #dc2626; color: white; }
+
+.loading { text-align:center; padding:40px; color:var(--muted); }
+</style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">HC</div>
+      <h1>Admin</h1>
+    </div>
+
+    <nav class="menu">
+      <div class="menu-label">Quản lý</div>
+      <a href="./admin.html" class="menu-item"><i class="fa-solid fa-house"></i> <span>Tổng quan</span></a>
+      <a href="./danhmuc.html" class="menu-item"><i class="fa-solid fa-layer-group"></i> <span>Danh mục</span></a>
+      <a href="./thuonghieu.html" class="menu-item"><i class="fa-solid fa-tags"></i> <span>Thương hiệu</span></a>
+      <a href="./sanpham.html" class="menu-item"><i class="fa-solid fa-bottle-droplet"></i> <span>Sản phẩm</span></a>
+
+      <div class="menu-label">Hoạt động</div>
+      <a href="./danhgia.html" class="menu-item"><i class="fa-solid fa-star"></i> <span>Đánh giá</span></a>
+      <a href="./donhang.html" class="menu-item active"><i class="fa-solid fa-bag-shopping"></i> <span>Đơn hàng</span></a>
+      <a href="./nguoidung.html" class="menu-item"><i class="fa-solid fa-users"></i> <span>Người dùng</span></a>
+      <a href="./lienhe.html" class="menu-item"><i class="fa-solid fa-envelope"></i> <span>Liên hệ</span></a>
+      <a href="./trinhchieu.html" class="menu-item"><i class="fa-solid fa-chalkboard"></i> <span>Trình chiếu</span></a>
+
+      <div class="menu-label">Hệ thống</div>
+      <a href="../trangchu.html" class="menu-item"><i class="fa-solid fa-arrow-up-right-from-square"></i> <span>Xem Website</span></a>
+      <a href="#" onclick="handleLogout()" class="menu-item" style="color:var(--accent-2);"><i class="fa-solid fa-right-from-bracket"></i> <span>Đăng xuất</span></a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h2 class="page-title">Quản Lý Đơn Hàng</h2>
+      <button onclick="loadOrders()" class="btn-update" style="background:white; color:#333; border:1px solid #ddd;">
+        <i class="fa-solid fa-rotate"></i> Làm mới
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Tìm theo tên khách hoặc SĐT...">
+      </div>
+      <select id="filterStatus" class="status-filter" onchange="handleFilter()">
+          <option value="all">Tất cả đơn hàng</option>
+          <option value="Chờ xác nhận">Chờ xác nhận</option>
+          <option value="Đang giao">Đang giao</option>
+          <option value="Đã giao">Đã giao</option>
+          <option value="Yêu cầu trả hàng">⚠️ Cần xử lý trả hàng</option>
+          <option value="Đã trả hàng">Đã trả hàng</option>
+          <option value="Đã hủy">Đã hủy</option>
+      </select>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã Đơn</th>
+            <th>Khách hàng</th>
+            <th>Tổng tiền</th>
+            <th>Trạng thái & Phản hồi</th>
+            <th style="width: 160px;">Hành động</th>
+          </tr>
+        </thead>
+        <tbody id="orderTable">
+            <tr><td colspan="5" class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+<script>
+const API_URL = "http://localhost:5000/api/donhang";
+const token = localStorage.getItem("token");
+let allOrders = []; 
+
+async function loadOrders() {
+    const tbody = document.getElementById('orderTable');
+    tbody.innerHTML = `<tr><td colspan="5" class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>`;
+
+    try {
+        const res = await fetch(`${API_URL}/all`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error("Lỗi tải dữ liệu");
+        allOrders = await res.json();
+        renderTable(allOrders);
+    } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:red; padding:20px">Lỗi kết nối server</td></tr>`;
+    }
+}
+
+function renderTable(orders) {
+    const tbody = document.getElementById('orderTable');
+    tbody.innerHTML = "";
+
+    if (orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px">Chưa có đơn hàng nào.</td></tr>`;
+        return;
+    }
+
+    orders.forEach(order => {
+        const status = order.status || "Chờ xác nhận";
+        const isReturnPending = status === "Yêu cầu trả hàng";
+        const isFinal = (status === "Đã giao" || status === "Đã hủy" || status === "Đã trả hàng");
+
+        const row = `
+            <tr>
+                <td><span class="order-id">#${order._id.slice(-6).toUpperCase()}</span></td>
+                <td>
+                    <div class="customer-info">
+                        <div>${order.shippingInfo?.fullname || "Ẩn danh"}</div>
+                        <span>${order.shippingInfo?.phone || ""}</span>
+                    </div>
+                </td>
+                <td class="price-text">${order.totalPrice.toLocaleString()}đ</td>
+                <td>
+                    <select 
+                        id="status-${order._id}" 
+                        class="status-select" 
+                        data-val="${status}" 
+                        onchange="changeSelectColor(this)"
+                        ${(isFinal || isReturnPending) ? 'disabled' : ''}  
+                    >
+                        <option value="Chờ xác nhận" ${status==='Chờ xác nhận'?'selected':''}>Chờ xác nhận</option>
+                        <option value="Đang giao" ${status==='Đang giao'?'selected':''}>Đang giao</option>
+                        <option value="Đã giao" ${status==='Đã giao'?'selected':''}>Đã giao</option>
+                        <option value="Yêu cầu trả hàng" ${status==='Yêu cầu trả hàng'?'selected':''}>Yêu cầu trả hàng</option>
+                        <option value="Đã trả hàng" ${status==='Đã trả hàng'?'selected':''}>Đã trả hàng</option>
+                        <option value="Đã hủy" ${status==='Đã hủy'?'selected':''}>Đã hủy</option>
+                    </select>
+
+                    ${isReturnPending ? `
+                        <div class="return-reason-box">
+                            <strong><i class="fa-solid fa-circle-info"></i> Lý do:</strong> ${order.returnInfo?.reason || "Không rõ lý do"}
+                        </div>
+                    ` : ""}
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        ${isReturnPending ? `
+                            <button class="btn-approve" onclick="handleReturnProcess('${order._id}', 'Đã duyệt')" title="Chấp nhận trả hàng">
+                                <i class="fa-solid fa-check"></i> Duyệt
+                            </button>
+                            <button class="btn-reject" onclick="handleReturnProcess('${order._id}', 'Từ chối')" title="Từ chối trả hàng">
+                                <i class="fa-solid fa-xmark"></i> Từ chối
+                            </button>
+                        ` : `
+                            ${!isFinal ? `
+                                <button class="btn-update" onclick="updateStatus('${order._id}')" title="Lưu">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                </button>
+                            ` : ""}
+                            <button class="btn-delete" onclick="deleteOrder('${order._id}')" title="Xóa">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        `}
+                    </div>
+                </td>
+            </tr>
+        `;
+        tbody.innerHTML += row;
+    });
+}
+
+function changeSelectColor(selectElement) {
+    selectElement.setAttribute('data-val', selectElement.value);
+}
+
+// 🔥 Hàm xử lý DUYỆT/TỪ CHỐI TRẢ HÀNG
+async function handleReturnProcess(id, status) {
+    const note = prompt(`Bạn chắc chắn muốn ${status} yêu cầu này? Nhập phản hồi cho khách:`, status === 'Đã duyệt' ? 'Shop đã nhận lại hàng và hoàn tiền.' : 'Sản phẩm không đủ điều kiện trả hàng.');
+    if (note === null) return;
+
+    try {
+        const res = await fetch(`${API_URL}/${id}/return-process`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ returnStatus: status, adminNote: note })
+        });
+        if(res.ok) {
+            alert("✅ Đã xử lý yêu cầu trả hàng!");
+            loadOrders();
+        } else {
+            const data = await res.json();
+            alert("❌ " + (data.message || "Lỗi xử lý"));
+        }
+    } catch (e) { alert("Lỗi kết nối"); }
+}
+
+async function updateStatus(orderId) {
+    const newStatus = document.getElementById(`status-${orderId}`).value;
+    if(!confirm(`Đổi trạng thái đơn sang "${newStatus}"?`)) return;
+
+    try {
+        const res = await fetch(`${API_URL}/${orderId}/status`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ status: newStatus })
+        });
+        if(res.ok) {
+            alert("✅ Cập nhật thành công!");
+            loadOrders(); 
+        }
+    } catch(e) { alert("Lỗi kết nối"); }
+}
+
+async function deleteOrder(orderId) {
+    if(!confirm("Xóa đơn hàng này vĩnh viễn?")) return;
+    try {
+        const res = await fetch(`${API_URL}/${orderId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) { alert("✅ Đã xóa!"); loadOrders(); }
+    } catch(e) { alert("Lỗi kết nối"); }
+}
+
+function handleFilter() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const statusFilter = document.getElementById('filterStatus').value;
+    const filtered = allOrders.filter(order => {
+        const matchSearch = (order.shippingInfo?.fullname?.toLowerCase() || "").includes(search) || (order.shippingInfo?.phone || "").includes(search);
+        const matchStatus = statusFilter === 'all' || order.status === statusFilter;
+        return matchSearch && matchStatus;
+    });
+    renderTable(filtered);
+}
+
+function handleLogout() {
+  if (confirm("Đăng xuất?")) { localStorage.clear(); window.location.href = "../dangnhap.html"; }
+}
+
+document.getElementById('searchInput').addEventListener('input', handleFilter);
+document.addEventListener("DOMContentLoaded", loadOrders);
+</script>
+</body>
+</html>

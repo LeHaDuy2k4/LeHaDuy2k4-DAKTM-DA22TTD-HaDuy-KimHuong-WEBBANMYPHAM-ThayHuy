@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quản Lý Sản Phẩm - HuongCosmetics</title>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ===== CSS CƠ BẢN ===== */
+:root{ --bg:#faf7fb; --card:#ffffff; --muted:#7b7b8a; --accent:#d63384; --accent-2:#ff6b6b; --sidebar-width: 260px; --shadow: 0 4px 20px rgba(0,0,0,0.05); font-family: "Inter", sans-serif; }
+*{box-sizing:border-box}
+body{ margin:0; min-height:100vh; background:var(--bg); color:#333; display:flex; }
+.sidebar{ position:fixed; top:0; left:0; bottom:0; width:var(--sidebar-width); background:var(--card); border-right:1px solid rgba(0,0,0,0.05); display:flex; flex-direction:column; padding:20px; z-index:100; overflow-y:auto; }
+.brand{ display:flex; align-items:center; gap:10px; margin-bottom:25px; padding-bottom:15px; border-bottom:1px solid #f0f0f0; }
+.logo{ width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:white; font-weight:800; font-size:18px; display:grid; place-items:center; }
+.brand h1{ margin:0; font-size:20px; font-weight:800; }
+.menu{ display:flex; flex-direction:column; gap:4px; flex:1; }
+.menu-label{ font-size:11px; text-transform:uppercase; color:#aaa; margin:15px 0 5px 10px; font-weight:700; }
+.menu-item{ display:flex; align-items:center; gap:14px; padding:12px 16px; text-decoration:none; color:var(--muted); font-weight:600; font-size:14px; border-radius:10px; transition:all 0.2s; }
+.menu-item:hover{ background:rgba(214,51,132,0.05); color:var(--accent); }
+.menu-item.active{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; box-shadow:0 4px 12px rgba(214,51,132,0.3); }
+.main-content{ flex:1; margin-left:var(--sidebar-width); padding:30px; }
+
+/* ===== CSS SẢN PHẨM ===== */
+.page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+.page-title { font-size:24px; font-weight:700; margin:0; }
+.btn-primary { background:var(--accent); color:white; border:none; padding:10px 20px; border-radius:8px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:8px; transition:0.2s; }
+.btn-primary:hover { opacity:0.9; transform:translateY(-1px); }
+
+.toolbar { display:flex; gap:10px; background:var(--card); padding:10px; border-radius:12px; box-shadow:var(--shadow); margin-bottom:20px; }
+.search-box { flex:1; position:relative; }
+.search-box input { width:100%; padding:10px 10px 10px 35px; border:1px solid #eee; border-radius:8px; outline:none; }
+.search-box i { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#aaa; }
+
+.table-container { background:var(--card); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; }
+table { width:100%; border-collapse:collapse; }
+th, td { padding:16px; text-align:left; border-bottom:1px solid #f0f0f0; }
+th { background:#f9f9f9; color:var(--muted); font-size:13px; text-transform:uppercase; font-weight:700; }
+td { font-size:14px; vertical-align:middle; }
+
+.product-thumb { width:50px; height:50px; border-radius:8px; object-fit:cover; border:1px solid #eee; }
+
+/* Style hiển thị giá */
+.price-tag { font-weight:700; color:var(--accent); display: block;}
+.price-old { text-decoration: line-through; color: #999; font-size: 12px; display: block;}
+.badge-sale { background: #fee2e2; color: #dc2626; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; margin-left: 5px; }
+
+.stock-badge { background:#f3f4f6; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:600; }
+
+.btn-icon { width:32px; height:32px; border-radius:8px; border:none; cursor:pointer; display:inline-grid; place-items:center; transition:0.2s; margin-right:4px; }
+.btn-edit { background:#dbeafe; color:#1e40af; }
+.btn-delete { background:#fee2e2; color:#dc2626; }
+
+/* Modal */
+.modal-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); display:none; align-items:center; justify-content:center; z-index:1000; opacity:0; transition:opacity 0.3s; }
+.modal-overlay.open { display:flex; opacity:1; }
+.modal { background:white; width:650px; max-width:90%; border-radius:16px; padding:25px; position:relative; transform:translateY(-20px); transition:transform 0.3s; max-height:90vh; overflow-y:auto; }
+.modal-overlay.open .modal { transform:translateY(0); }
+.modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+.modal-title { font-size:20px; font-weight:700; margin:0; }
+.close-modal { background:none; border:none; font-size:20px; cursor:pointer; color:#aaa; }
+
+.form-group { margin-bottom:15px; }
+.form-group label { display:block; margin-bottom:6px; font-weight:600; font-size:13px; }
+.form-control { width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; outline:none; font-family:inherit; }
+.form-control:focus { border-color:var(--accent); }
+.preview-img { width:100px; height:100px; object-fit:cover; border:2px dashed #ddd; border-radius:8px; margin-top:10px; display:none; }
+.preview-img.show { display:block; }
+</style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">HC</div>
+      <h1>Admin</h1>
+    </div>
+    <nav class="menu">
+      <div class="menu-label">Quản lý</div>
+      <a href="./admin.html" class="menu-item"><i class="fa-solid fa-house"></i> <span>Tổng quan</span></a>
+      <a href="./danhmuc.html" class="menu-item"><i class="fa-solid fa-layer-group"></i> <span>Danh mục</span></a>
+      <a href="./thuonghieu.html" class="menu-item"><i class="fa-solid fa-tags"></i> <span>Thương hiệu</span></a>
+      
+      <a href="./sanpham.html" class="menu-item active"><i class="fa-solid fa-bottle-droplet"></i> <span>Sản phẩm</span></a>
+      
+      
+      <div class="menu-label">Hoạt động</div>
+      <a href="./danhgia.html" class="menu-item"><i class="fa-solid fa-star"></i> <span>Đánh giá</span></a>
+      <a href="./donhang.html" class="menu-item"><i class="fa-solid fa-bag-shopping"></i> <span>Đơn hàng</span></a>
+      <a href="./nguoidung.html" class="menu-item"><i class="fa-solid fa-users"></i> <span>Người dùng</span></a>
+      <a href="./lienhe.html" class="menu-item"><i class="fa-solid fa-envelope"></i> <span>Liên hệ</span></a>
+      <a href="./trinhchieu.html" class="menu-item">
+        <i class="fa-solid fa-chalkboard"></i>
+        <span>Trình chiếu</span>
+      </a>
+      <div class="menu-label">Hệ thống</div>
+      <a href="../trangchu.html" class="menu-item"><i class="fa-solid fa-arrow-up-right-from-square"></i> <span>Xem Website</span></a>
+      <a href="#" onclick="handleLogout()" class="menu-item" style="color:var(--accent-2);"><i class="fa-solid fa-right-from-bracket"></i> <span>Đăng xuất</span></a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h2 class="page-title">Quản lý sản phẩm</h2>
+      <button class="btn-primary" onclick="openModal()">
+        <i class="fa-solid fa-plus"></i> Thêm sản phẩm
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm...">
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>Hình ảnh</th>
+            <th>Tên sản phẩm</th>
+            <th>Danh mục</th>
+            <th>Thương hiệu</th>
+            <th>Giá bán</th>
+            <th>Tồn kho</th>
+            <th>Hành động</th>
+          </tr>
+        </thead>
+        <tbody id="productTableBody">
+          <tr><td colspan="8" class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="productModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Thêm sản phẩm mới</h3>
+        <button class="close-modal" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="productForm" onsubmit="saveProduct(event)">
+        <input type="hidden" id="productId">
+        
+        <div class="form-group">
+          <label>Tên sản phẩm *</label>
+          <input type="text" id="tenSP" class="form-control" required placeholder="Nhập tên sản phẩm">
+        </div>
+
+        <div style="display:flex; gap:15px">
+            <div class="form-group" style="flex:1">
+                <label>Danh mục *</label>
+                <select id="danhMucSelect" class="form-control" required>
+                    <option value="">-- Chọn danh mục --</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex:1">
+                <label>Thương hiệu *</label>
+                <select id="thuongHieuSelect" class="form-control" required>
+                    <option value="">-- Chọn thương hiệu --</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:15px">
+            <div class="form-group" style="flex:1">
+              <label>Giá bán (VNĐ) *</label>
+              <input type="number" id="donGia" class="form-control" required min="0" placeholder="0">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label>Giá Gốc (Để gạch ngang)</label>
+              <input type="number" id="giaGoc" class="form-control" min="0" placeholder="0 (Không giảm)">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label>Số lượng tồn</label>
+              <input type="number" id="soluongTon" class="form-control" min="0" value="0">
+            </div>
+        </div>
+
+        <div class="form-group">
+          <label>Hình ảnh</label>
+          <input type="file" id="imageInput" class="form-control" accept="image/*" onchange="handleImageSelect(this)">
+          <input type="hidden" id="hinhAnh"> 
+          <img id="imagePreview" src="" class="preview-img">
+        </div>
+
+        <div class="form-group">
+          <label>Mô tả</label>
+          <textarea id="moTa" class="form-control" rows="3" placeholder="Mô tả chi tiết..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width:100%; justify-content:center">Lưu sản phẩm</button>
+      </form>
+    </div>
+  </div>
+
+<script>
+// --- CẤU HÌNH API ---
+const BASE_URL = "http://localhost:5000/api";
+const PRODUCT_API = `${BASE_URL}/sanpham`;
+const CATEGORY_API = `${BASE_URL}/danhmuc`;
+const BRAND_API = `${BASE_URL}/thuonghieu`;
+
+const token = localStorage.getItem("token");
+
+// --- LOGIC AUTH ---
+function checkAuth() {
+  const userStr = localStorage.getItem("user");
+  if (!userStr || !token) {
+    alert("Vui lòng đăng nhập!");
+    window.location.href = "../dangnhap.html";
+    return null;
+  }
+  const user = JSON.parse(userStr);
+  if (!user.isAdmin && user.quyen !== 1) {
+    alert("Bạn không có quyền truy cập!");
+    window.location.href = "../trangchu.html";
+    return null;
+  }
+  return user;
+}
+
+let allProducts = [];
+let allCategories = [];
+let allBrands = [];
+const currentUser = checkAuth();
+
+// --- 1. LẤY DỮ LIỆU TỪ DB (DANH MỤC, THƯƠNG HIU, SẢN PHẨM) ---
+async function fetchInitialData() {
+    if (!currentUser) return;
+    try {
+        const [resCat, resBrand, resProd] = await Promise.all([
+            fetch(CATEGORY_API),
+            fetch(BRAND_API),
+            fetch(PRODUCT_API)
+        ]);
+
+        if(resCat.ok) allCategories = await resCat.json();
+        if(resBrand.ok) allBrands = await resBrand.json();
+        if(resProd.ok) allProducts = await resProd.json();
+
+        renderDropdowns();
+        renderTable(allProducts);
+
+    } catch (err) {
+        console.error(err);
+        document.getElementById("productTableBody").innerHTML = `<tr><td colspan="8" style="text-align:center; color:red">Lỗi kết nối Server</td></tr>`;
+    }
+}
+
+// --- 2. ĐỔ DỮ LIỆU VÀO DROPDOWN ---
+function renderDropdowns() {
+    const catSelect = document.getElementById("danhMucSelect");
+    const brandSelect = document.getElementById("thuongHieuSelect");
+
+    let catHtml = '<option value="">-- Chọn danh mục --</option>';
+    allCategories.forEach(c => {
+        catHtml += `<option value="${c._id}">${c.tenDM}</option>`;
+    });
+    catSelect.innerHTML = catHtml;
+
+    let brandHtml = '<option value="">-- Chọn thương hiệu --</option>';
+    allBrands.forEach(b => {
+        brandHtml += `<option value="${b._id}">${b.tenTH}</option>`;
+    });
+    brandSelect.innerHTML = brandHtml;
+}
+
+// --- 3. VẼ BẢNG SẢN PHẨM (UPDATE LOGIC HIỂN THỊ GIÁ) ---
+function renderTable(products) {
+  const tbody = document.getElementById("productTableBody");
+  tbody.innerHTML = "";
+  
+  if (products.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px">Chưa có sản phẩm nào.</td></tr>`;
+    return;
+  }
+
+  products.forEach((p, index) => {
+    // Format giá tiền
+    const priceFormatted = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(p.donGia);
+    
+    // Logic hiển thị giá (Có gạch ngang nếu giảm giá)
+    let priceHtml = `<span class="price-tag">${priceFormatted}</span>`;
+    
+    if (p.giaGoc && p.giaGoc > p.donGia) {
+        const oldPriceFormatted = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(p.giaGoc);
+        const percent = Math.round(((p.giaGoc - p.donGia) / p.giaGoc) * 100);
+        
+        priceHtml = `
+            <span class="price-tag">${priceFormatted} <span class="badge-sale">-${percent}%</span></span>
+            <span class="price-old">${oldPriceFormatted}</span>
+        `;
+    }
+
+    const tenDM = p.danhMuc ? p.danhMuc.tenDM : '<span style="color:red">Chưa set</span>';
+    const tenTH = p.thuongHieu ? p.thuongHieu.tenTH : '<span style="color:red">Chưa set</span>';
+    const imgSrc = p.hinhAnh || "https://placehold.co/50x50?text=No+Img";
+
+    const row = `
+      <tr>
+        <td>${index + 1}</td>
+        <td><img src="${imgSrc}" class="product-thumb" alt="sp"></td>
+        <td style="font-weight:600">${p.tenSP}</td>
+        <td>${tenDM}</td>
+        <td>${tenTH}</td>
+        <td>${priceHtml}</td>
+        <td><span class="stock-badge">${p.soluongTon}</span></td>
+        <td>
+          <button class="btn-icon btn-edit" onclick="openModal('${p._id}')" title="Sửa">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+          <button class="btn-icon btn-delete" onclick="deleteProduct('${p._id}')" title="Xóa">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </td>
+      </tr>
+    `;
+    tbody.innerHTML += row;
+  });
+}
+
+// --- 4. XỬ LÝ MODAL & FORM ---
+const modal = document.getElementById("productModal");
+const form = document.getElementById("productForm");
+
+function openModal(id = null) {
+  modal.classList.add("open");
+  
+  if (id) {
+    // === CHẾ ĐỘ SỬA ===
+    const p = allProducts.find(item => item._id === id);
+    document.getElementById("modalTitle").innerText = "Cập nhật sản phẩm";
+    document.getElementById("productId").value = p._id;
+    
+    document.getElementById("tenSP").value = p.tenSP;
+    document.getElementById("donGia").value = p.donGia;
+    document.getElementById("giaGoc").value = p.giaGoc || 0; // 🔥 Load giá gốc
+    document.getElementById("soluongTon").value = p.soluongTon;
+    document.getElementById("moTa").value = p.moTa || "";
+    document.getElementById("hinhAnh").value = p.hinhAnh || "";
+    
+    document.getElementById("danhMucSelect").value = p.danhMuc ? p.danhMuc._id : "";
+    document.getElementById("thuongHieuSelect").value = p.thuongHieu ? p.thuongHieu._id : "";
+
+    if(p.hinhAnh) {
+        document.getElementById("imagePreview").src = p.hinhAnh;
+        document.getElementById("imagePreview").classList.add("show");
+    } else {
+        document.getElementById("imagePreview").classList.remove("show");
+    }
+
+  } else {
+    // === CHẾ ĐỘ THÊM MỚI ===
+    document.getElementById("modalTitle").innerText = "Thêm sản phẩm mới";
+    form.reset();
+    document.getElementById("productId").value = "";
+    document.getElementById("hinhAnh").value = "";
+    document.getElementById("imagePreview").classList.remove("show");
+  }
+}
+
+function closeModal() {
+  modal.classList.remove("open");
+}
+
+function handleImageSelect(input) {
+  const file = input.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const base64Str = e.target.result;
+      document.getElementById("hinhAnh").value = base64Str;
+      document.getElementById("imagePreview").src = base64Str;
+      document.getElementById("imagePreview").classList.add("show");
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+// --- 5. LƯU DỮ LIỆU (CREATE / UPDATE) ---
+async function saveProduct(e) {
+  e.preventDefault();
+  
+  const id = document.getElementById("productId").value;
+  const method = id ? "PUT" : "POST";
+  const url = id ? `${PRODUCT_API}/${id}` : PRODUCT_API;
+
+  const payload = {
+    tenSP: document.getElementById("tenSP").value,
+    danhMuc: document.getElementById("danhMucSelect").value, 
+    thuongHieu: document.getElementById("thuongHieuSelect").value,
+    donGia: Number(document.getElementById("donGia").value),
+    giaGoc: Number(document.getElementById("giaGoc").value) || 0, // 🔥 Gửi giá gốc
+    soluongTon: Number(document.getElementById("soluongTon").value),
+    moTa: document.getElementById("moTa").value,
+    hinhAnh: document.getElementById("hinhAnh").value
+  };
+
+  try {
+    const res = await fetch(url, {
+      method: method,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (res.ok) {
+      alert(id ? "Cập nhật thành công!" : "Thêm mới thành công!");
+      closeModal();
+      fetchInitialData();
+    } else {
+      const data = await res.json();
+      alert(data.message || "Có lỗi xảy ra");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Lỗi kết nối server");
+  }
+}
+
+// --- 6. XÓA SẢN PHẨM ---
+async function deleteProduct(id) {
+  if (!confirm("Bạn chắc chắn muốn xóa sản phẩm này?")) return;
+
+  try {
+    const res = await fetch(`${PRODUCT_API}/${id}`, {
+      method: "DELETE",
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+
+    if (res.ok) {
+      alert("Đã xóa sản phẩm!");
+      fetchInitialData();
+    } else {
+      const data = await res.json();
+      alert(data.message || "Xóa thất bại");
+    }
+  } catch (err) {
+    alert("Lỗi server");
+  }
+}
+
+// --- 7. TÌM KIẾM ---
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  const term = e.target.value.toLowerCase();
+  const filtered = allProducts.filter(p => 
+    p.tenSP.toLowerCase().includes(term) || 
+    (p.danhMuc && p.danhMuc.tenDM.toLowerCase().includes(term))
+  );
+  renderTable(filtered);
+});
+
+// --- LOGOUT ---
+function handleLogout() {
+  if(confirm("Đăng xuất?")) {
+    localStorage.clear();
+    window.location.href = "../dangnhap.html";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", fetchInitialData);
+</script>
+
+</body>
+</html>

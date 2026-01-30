@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Giới Thiệu - HuongCosmetics</title>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ===== BIẾN MÀU SẮC & CẤU HÌNH (ĐỒNG BỘ) ===== */
+:root {
+  --bg: #faf7fb; --card: #ffffff; --text: #333333; --muted: #7b7b8a;
+  --accent: #d63384; --accent-2: #ff6b6b; --shadow: 0 10px 30px rgba(214, 51, 132, 0.12);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: linear-gradient(180deg, #fff, var(--bg)); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.6; }
+
+.container { max-width: 1200px; margin: auto; padding: 0 20px; width: 100%; }
+
+/* ===== TOPBAR ===== */
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 30px; position: sticky; top: 0; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(0, 0, 0, 0.05); z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+.brand { display: flex; gap: 12px; align-items: center; }
+.logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px; }
+.brand-info h1 { margin: 0; font-size: 22px; font-weight: 800; background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.brand-info h1 a { text-decoration: none; cursor: pointer; }
+.muted-text { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+.nav { display: flex; gap: 24px; height: 100%; align-items: center; }
+.nav-link { color: var(--muted); font-weight: 600; text-decoration: none; font-size: 15px; transition: color 0.2s; padding: 8px 0; }
+.nav-link:hover { color: var(--accent); }
+
+.actions { display: flex; gap: 16px; align-items: center; }
+.icon-btn { border: 0; background: transparent; cursor: pointer; font-size: 20px; position: relative; padding: 4px; transition: transform 0.2s; color: var(--text); }
+.cart-badge { position: absolute; top: -2px; right: -4px; background: var(--accent); color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; border: 2px solid white; }
+.login-btn { color: var(--accent); font-weight: 700; text-decoration: none; border: 1px solid var(--accent); padding: 8px 20px; border-radius: 99px; transition: all 0.2s; font-size: 14px; }
+.login-btn:hover { background: var(--accent); color: white; }
+
+/* ===== ABOUT PAGE CONTENT ===== */
+.about-hero { padding: 80px 0 60px; text-align: center; background: url('https://www.transparenttextures.com/patterns/cubes.png'); }
+.about-hero h2 { font-size: 42px; font-weight: 800; color: var(--text); margin-bottom: 20px; }
+.about-hero p { font-size: 18px; color: var(--muted); max-width: 800px; margin: auto; }
+
+.story-section { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; padding: 80px 0; }
+.story-img { border-radius: 30px; overflow: hidden; box-shadow: var(--shadow); height: 450px; }
+.story-img img { width: 100%; height: 100%; object-fit: cover; }
+.story-text h3 { font-size: 28px; color: var(--accent); margin-bottom: 20px; }
+.story-text p { margin-bottom: 20px; color: #555; font-size: 16px; }
+
+/* Values Cards */
+.values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-bottom: 80px; }
+.value-card { background: white; padding: 40px; border-radius: 24px; text-align: center; box-shadow: var(--shadow); transition: transform 0.3s; }
+.value-card:hover { transform: translateY(-10px); }
+.value-icon { width: 70px; height: 70px; border-radius: 50%; background: rgba(214, 51, 132, 0.08); color: var(--accent); display: grid; place-items: center; font-size: 28px; margin: 0 auto 20px; }
+.value-card h4 { font-size: 20px; margin-bottom: 15px; }
+.value-card p { font-size: 14px; color: var(--muted); }
+
+/* Team Section */
+.team-section { background: white; padding: 80px 0; border-radius: 50px; margin-bottom: 80px; text-align: center; }
+.team-grid { display: flex; justify-content: center; gap: 50px; margin-top: 40px; flex-wrap: wrap; }
+.team-member { width: 280px; }
+.member-img { width: 180px; height: 180px; border-radius: 50%; border: 5px solid var(--bg); box-shadow: var(--shadow); margin: 0 auto 20px; overflow: hidden; background: #eee; display: grid; place-items: center; font-size: 60px; color: #ccc;}
+.team-member h5 { font-size: 18px; margin: 0; }
+.team-member span { color: var(--accent); font-weight: 600; font-size: 14px; }
+
+/* ===== FOOTER ===== */
+.main-footer { background-color: white; border-top: 1px solid #eee; padding-top: 60px; margin-top: auto; color: var(--text); }
+.footer-content { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr; gap: 40px; padding-bottom: 40px; }
+.footer-col h3 { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+.footer-links { list-style: none; padding: 0; margin: 0; }
+.footer-links li { margin-bottom: 12px; }
+.footer-links a { text-decoration: none; color: var(--muted); font-size: 14px; transition: 0.2s; }
+.footer-links a:hover { color: var(--accent); }
+.footer-bottom { border-top: 1px solid #f0f0f0; padding: 20px 0; text-align: center; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 992px) {
+  .story-section { grid-template-columns: 1fr; text-align: center; }
+  .values-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">HC</div>
+    <div class="brand-info">
+      <h1 class="brand-title"><a href="./trangchu.html">HuongCosmetics</a></h1>
+      <div class="muted-text">Mỹ phẩm chính hãng • Uy tín</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <a href="./danhmuc.html" class="nav-link">Danh mục</a>
+    <a href="./sanpham.html" class="nav-link">Sản phẩm</a>
+    <a href="./thuonghieu.html" class="nav-link">Thương hiệu</a>
+    <a href="./lienhe.html" class="nav-link">Liên hệ</a>
+  </nav>
+  <div class="actions">
+    <button class="icon-btn" onclick="window.location.href='./giohang.html'"><i class="fa-solid fa-cart-arrow-down"></i><span id="cartCount" class="cart-badge">0</span></button>
+    <a href="./dangnhap.html" id="loginLink" class="login-btn">Đăng nhập</a>
+    <div id="userActionsArea" style="display: flex; gap: 8px; align-items: center;"></div>
+  </div>
+</div>
+
+<div class="container">
+  <section class="about-hero">
+    <h2>Về HuongCosmetics</h2>
+    <p>Mang đến vẻ đẹp tự nhiên và sự tự tin cho phái đẹp thông qua những sản phẩm mỹ phẩm chất lượng, an toàn và tinh tế nhất.</p>
+  </section>
+
+  <section class="story-section">
+    <div class="story-img">
+      <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" alt="Cosmetics Shop">
+    </div>
+    <div class="story-text">
+      <h3>Câu Chuyện Thương Hiệu</h3>
+      <p>HuongCosmetics được thành lập từ niềm đam mê mãnh liệt với cái đẹp và mong muốn mang những dòng mỹ phẩm cao cấp, chính hãng đến gần hơn với phụ nữ Việt Nam.</p>
+      <p>Khởi nguồn từ một cửa hàng nhỏ tại Vĩnh Long, chúng tôi đã không ngừng nỗ lực để xây dựng một hệ thống mua sắm mỹ phẩm trực tuyến uy tín, nơi khách hàng có thể hoàn toàn an tâm về nguồn gốc và chất lượng sản phẩm.</p>
+      <p>Mỗi món đồ bạn nhận được từ HuongCosmetics không chỉ là mỹ phẩm, đó còn là sự chăm sóc và nâng niu mà chúng tôi muốn gửi gắm.</p>
+    </div>
+  </section>
+
+  <section class="values-grid">
+    <div class="value-card">
+      <div class="value-icon"><i class="fa-solid fa-gem"></i></div>
+      <h4>Chất Lượng</h4>
+      <p>Chúng tôi cam kết chỉ phân phối các dòng sản phẩm chính hãng, đã qua kiểm định nghiêm ngặt.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-icon"><i class="fa-solid fa-heart"></i></div>
+      <h4>Tận Tâm</h4>
+      <p>Luôn lắng nghe và hỗ trợ khách hàng tìm ra giải pháp làm đẹp phù hợp nhất với làn da.</p>
+    </div>
+    <div class="value-card">
+      <div class="value-icon"><i class="fa-solid fa-leaf"></i></div>
+      <h4>An Toàn</h4>
+      <p>Ưu tiên các sản phẩm có thành phần tự nhiên, lành tính và bền vững cho sức khỏe.</p>
+    </div>
+  </section>
+
+  <section class="team-section">
+    <h3>Đội Ngũ Sáng Lập</h3>
+    <p style="color: var(--muted);">Những người đứng sau sứ mệnh lan tỏa vẻ đẹp của HuongCosmetics</p>
+    <div class="team-grid">
+      <div class="team-member">
+        <div class="member-img"><i class="fa-solid fa-user"></i></div>
+        <h5>Kim Hương</h5>
+        <span>Founder & CEO</span>
+      </div>
+      <div class="team-member">
+        <div class="member-img"><i class="fa-solid fa-code"></i></div>
+        <h5>Hà Duy</h5>
+        <span>Tech & Developer</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="main-footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-col">
+                <div class="brand"><div class="logo">HC</div><div class="brand-info"><h1 style="font-size: 20px;">HuongCosmetics</h1></div></div>
+                <p style="font-size: 14px; color: var(--muted); margin-top: 15px;">Mỹ phẩm chính hãng cho phái đẹp.</p>
+                <div style="display:flex; gap:15px; margin-top:20px;">
+                    <a href="#" style="color:var(--text); font-size:20px;"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#" style="color:var(--text); font-size:20px;"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h3>Về chúng tôi</h3>
+                <ul class="footer-links">
+                    <li><a href="./trangchu.html">Trang chủ</a></li>
+                    <li><a href="./gioithieu.html" style="color:var(--accent);">Giới thiệu</a></li>
+                    <li><a href="./sanpham.html">Sản phẩm</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Chính sách</h3>
+                <ul class="footer-links">
+                    <li><a href="./chinhsachbaomat.html">Bảo mật</a></li>
+                    <li><a href="./dieukhoandichvu.html">Điều khoản</a></li>
+                    <li><a href="./huongdanmuahang.html">Hướng dẫn</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Liên hệ</h3>
+                <div style="font-size:14px; color:var(--muted);">
+                    <p><i class="fa-solid fa-location-dot"></i> Vĩnh Long, Việt Nam</p>
+                    <p><i class="fa-solid fa-phone"></i> 0912.345.678</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">© <span id="year"></span> HuongCosmetics. Thiết kế bởi Hà Duy.</div>
+    </div>
+</footer>
+
+<script>
+    const API_BASE = 'http://localhost:5000/api'; 
+
+    function updateAuthUI() {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        document.getElementById("loginLink").style.display = "none";
+        const user = JSON.parse(localStorage.getItem("user") || "{}");
+        document.getElementById("userActionsArea").innerHTML = `
+            ${user.isAdmin || user.quyen === 1 ? `<a href="./admin/admin.html" class="btn-admin">🛠 Quản trị</a>` : ""}
+            <a href="./nguoidung.html" class="user-chip" style="margin-left:8px">👤 ${user.fullname || user.username}</a>
+            <button onclick="handleLogout()" class="btn-logout" style="margin-left:8px; border:none; background:none; color:var(--muted); cursor:pointer;">Đăng xuất</button>`;
+    }
+
+    function handleLogout() { localStorage.clear(); window.location.href = "./trangchu.html"; }
+
+    async function updateGlobalCartCount() {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        try {
+            const res = await fetch(`${API_BASE}/giohang`, { headers: { 'Authorization': `Bearer ${token}` } });
+            if (res.ok) {
+                const data = await res.json();
+                document.getElementById('cartCount').textContent = data.products?.length || 0;
+            }
+        } catch (e) {}
+    }
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+    document.addEventListener("DOMContentLoaded", () => {
+        updateAuthUI();
+        updateGlobalCartCount();
+    });
+</script>
+</body>
+</html>

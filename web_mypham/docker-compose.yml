@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      # 👇 SỬA QUAN TRỌNG: Lưu dữ liệu ra thư mục mongo_data ngay tại dự án
+      - ./mongo_data:/data/db
+    restart: always
+
+  backend:
+    build: ./backend
+    container_name: backend
+    ports:
+      - "5000:5000"
+    environment:
+      # Kết nối tới service "mongo"
+      - MONGO_URI=mongodb://mongo:27017/mypham_db
+      - JWT_SECRET=super_secret_key_for_my_mypham_app_2025_a_really_long_random_string_here
+      - JWT_EXPIRES_IN=30d
+      - PORT=5000
+      - NODE_ENV=development
+    depends_on:
+      - mongo
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend-app
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: always
+
+# 👇 Đã xóa phần volumes: mongodb_data ở cuối vì không cần nữa

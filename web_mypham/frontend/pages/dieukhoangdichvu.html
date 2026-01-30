@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Điều Khoản Dịch Vụ - HuongCosmetics</title>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ===== BIẾN MÀU SẮC & CẤU HÌNH (ĐỒNG BỘ CHÍNH SÁCH BẢO MẬT) ===== */
+:root {
+  --bg: #faf7fb; --card: #ffffff; --text: #333333; --muted: #7b7b8a;
+  --accent: #d63384; --accent-2: #ff6b6b; --shadow: 0 10px 30px rgba(214, 51, 132, 0.12);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: linear-gradient(180deg, #fff, var(--bg)); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.6; }
+
+.container { max-width: 1200px; margin: auto; padding: 0 20px; width: 100%; }
+
+/* ===== TOPBAR (ĐỒNG BỘ) ===== */
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 30px; position: sticky; top: 0; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(0, 0, 0, 0.05); z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+.brand { display: flex; gap: 12px; align-items: center; }
+.logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px; }
+.brand-info h1 { margin: 0; font-size: 22px; font-weight: 800; background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.brand-info h1 a { text-decoration: none; cursor: pointer; }
+.muted-text { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+.nav { display: flex; gap: 24px; height: 100%; align-items: center; }
+.nav-link { color: var(--muted); font-weight: 600; text-decoration: none; font-size: 15px; transition: color 0.2s; padding: 8px 0; }
+.nav-link:hover { color: var(--accent); }
+
+.actions { display: flex; gap: 16px; align-items: center; }
+.search-box { display: flex; align-items: center; background: #f1f1f1; padding: 8px 16px; border-radius: 99px; transition: all 0.2s; border: 1px solid transparent; }
+.search-box:focus-within { background: white; border-color: var(--accent); box-shadow: 0 4px 12px rgba(214, 51, 132, 0.1); }
+.search-box input { border: none; background: transparent; outline: none; font-size: 14px; width: 180px; color: var(--text); }
+.search-btn { cursor: pointer; font-size: 16px; opacity: 0.6; transition: 0.2s; }
+.search-btn:hover { opacity: 1; color: var(--accent); }
+
+.icon-btn { border: 0; background: transparent; cursor: pointer; font-size: 20px; position: relative; padding: 4px; transition: transform 0.2s; color: var(--text); }
+.icon-btn:hover { transform: scale(1.1); color: var(--accent); }
+.cart-badge { position: absolute; top: -2px; right: -4px; background: var(--accent); color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; border: 2px solid white; }
+.login-btn { color: var(--accent); font-weight: 700; text-decoration: none; border: 1px solid var(--accent); padding: 8px 20px; border-radius: 99px; transition: all 0.2s; font-size: 14px; }
+.login-btn:hover { background: var(--accent); color: white; }
+
+.user-chip { padding: 6px 14px; border-radius: 99px; background: #f1f1f1; color: #333; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: all 0.2s; }
+.user-chip:hover { background: #e0e0e0; color: var(--accent); cursor: pointer; }
+.btn-admin { background: var(--accent); color: white; text-decoration: none; font-size: 12px; padding: 4px 10px; border-radius: 20px; }
+.btn-logout { background: white; border: 1px solid #ddd; color: #555; cursor: pointer; padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 13px; margin-left: 8px; }
+.btn-logout:hover { border-color: var(--accent-2); color: var(--accent-2); }
+
+/* ===== TERMS PAGE CONTENT ===== */
+.page-header { padding: 60px 0 40px; text-align: center; }
+.page-header h2 { font-size: 36px; font-weight: 800; color: var(--text); margin-bottom: 15px; }
+.page-header p { color: var(--muted); max-width: 700px; margin: auto; }
+
+.policy-card { background: white; border-radius: 30px; padding: 50px; box-shadow: var(--shadow); margin-bottom: 80px; }
+.policy-section { margin-bottom: 40px; }
+.policy-section:last-child { margin-bottom: 0; }
+
+.section-head { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+.section-icon { width: 45px; height: 45px; border-radius: 12px; background: rgba(214, 51, 132, 0.08); color: var(--accent); display: grid; place-items: center; font-size: 20px; }
+.section-head h3 { font-size: 20px; font-weight: 700; margin: 0; color: var(--text); }
+
+.policy-content { padding-left: 60px; color: #555; }
+.policy-content p { margin-bottom: 15px; }
+.policy-content ul { padding-left: 20px; }
+.policy-content li { margin-bottom: 10px; }
+
+/* ===== FOOTER (ĐỒNG BỘ) ===== */
+.main-footer { background-color: white; border-top: 1px solid #eee; padding-top: 60px; margin-top: auto; color: var(--text); }
+.footer-content { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr; gap: 40px; padding-bottom: 40px; }
+.footer-col h3 { font-size: 16px; font-weight: 700; margin-bottom: 20px; color: var(--text); }
+.footer-desc { color: var(--muted); font-size: 14px; line-height: 1.6; margin-top: 15px; margin-bottom: 20px; }
+.footer-links { list-style: none; padding: 0; margin: 0; }
+.footer-links li { margin-bottom: 12px; }
+.footer-links a { text-decoration: none; color: var(--muted); font-size: 14px; transition: 0.2s; }
+.footer-links a:hover { color: var(--accent); padding-left: 5px; }
+.contact-info p { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+.footer-bottom { border-top: 1px solid #f0f0f0; padding: 20px 0; text-align: center; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 768px) {
+    .policy-card { padding: 30px; }
+    .policy-content { padding-left: 0; margin-top: 15px; }
+    .footer-content { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">HC</div>
+    <div class="brand-info">
+      <h1 class="brand-title"><a href="./trangchu.html">HuongCosmetics</a></h1>
+      <div class="muted-text">Mỹ phẩm chính hãng • Uy tín</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <a href="./danhmuc.html" class="nav-link">Danh mục</a>
+    <a href="./sanpham.html" class="nav-link">Sản phẩm</a>
+    <a href="./thuonghieu.html" class="nav-link">Thương hiệu</a>
+    <a href="./lienhe.html" class="nav-link">Liên hệ</a>
+  </nav>
+  <div class="actions">
+    <div class="search-box">
+        <input id="searchInput" placeholder="Tìm sản phẩm..." />
+        <span class="search-btn" onclick="handleSearch()"><i class="fa-solid fa-magnifying-glass"></i></span>
+    </div>
+    <button class="icon-btn" onclick="window.location.href='./giohang.html'"><i class="fa-solid fa-cart-arrow-down"></i><span id="cartCount" class="cart-badge">0</span></button>
+    <a href="./dangnhap.html" id="loginLink" class="login-btn">Đăng nhập</a>
+    <div id="userActionsArea" style="display: flex; gap: 8px; align-items: center;"></div>
+  </div>
+</div>
+
+<div class="container">
+    <header class="page-header">
+        <h2>Điều Khoản Dịch Vụ</h2>
+        <p>Chào mừng bạn đến với HuongCosmetics. Bằng cách sử dụng trang web của chúng tôi, bạn đồng ý tuân thủ các quy định và điều kiện sử dụng dưới đây.</p>
+    </header>
+
+    <div class="policy-card">
+        <div class="policy-section">
+            <div class="section-head">
+                <div class="section-icon"><i class="fa-solid fa-user-check"></i></div>
+                <h3>Tài khoản người dùng</h3>
+            </div>
+            <div class="policy-content">
+                <p>Khi đăng ký thành viên tại HuongCosmetics, quý khách cần lưu ý:</p>
+                <ul>
+                  <li>Cung cấp thông tin cá nhân chính xác để đảm bảo quá trình giao hàng không bị gián đoạn.</li>
+                  <li>Có trách nhiệm bảo mật mật khẩu truy cập cá nhân.</li>
+                  <li>Không sử dụng tài khoản vào các mục đích vi phạm pháp luật hoặc làm tổn hại uy tín thương hiệu.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <div class="section-head">
+                <div class="section-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+                <h3>Chính sách đặt hàng</h3>
+            </div>
+            <div class="policy-content">
+                <p>Mọi giao dịch đặt hàng trên website đều được xác nhận qua hệ thống tự động hoặc cuộc gọi trực tiếp:</p>
+                <ul>
+                  <li>Giá sản phẩm được niêm yết là giá bán thực tế.</li>
+                  <li>Chúng tôi có quyền từ chối các đơn hàng có dấu hiệu ảo hoặc thông tin người nhận không rõ ràng.</li>
+                  <li>Đơn hàng sẽ được chuyển sang trạng thái "Đã xác nhận" sau khi bộ phận kho kiểm tra tồn kho thành công.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <div class="section-head">
+                <div class="section-icon"><i class="fa-solid fa-credit-card"></i></div>
+                <h3>Thanh toán và Giao hàng</h3>
+            </div>
+            <div class="policy-content">
+                <p>Quý khách có thể lựa chọn các phương thức thanh toán tiện lợi:</p>
+                <ul>
+                  <li>Thanh toán khi nhận hàng (COD) cho mọi tỉnh thành.</li>
+                  <li>Chuyển khoản ngân hàng qua cổng thanh toán bảo mật.</li>
+                  <li>Thời gian giao hàng dự kiến: 1-3 ngày làm việc (Nội thành) và 3-5 ngày (Tỉnh thành khác).</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="policy-section">
+            <div class="section-head">
+                <div class="section-icon"><i class="fa-solid fa-rotate-left"></i></div>
+                <h3>Chính sách đổi trả</h3>
+            </div>
+            <div class="policy-content">
+                <p>Nhằm đảm bảo quyền lợi tốt nhất cho khách hàng, chúng tôi hỗ trợ đổi trả trong các trường hợp:</p>
+                <ul>
+                  <li>Sản phẩm bị lỗi do nhà sản xuất hoặc hư hại trong quá trình vận chuyển.</li>
+                  <li>Sản phẩm giao không đúng mẫu mã, thương hiệu hoặc dung tích đã đặt.</li>
+                  <li>Yêu cầu đổi trả cần được thực hiện trong vòng 48h kể từ khi nhận hàng và sản phẩm phải còn nguyên tem mác.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="main-footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-col">
+                <div class="brand">
+                    <div class="logo">HC</div>
+                    <div class="brand-info"><h1 class="brand-title" style="font-size: 20px;">HuongCosmetics</h1></div>
+                </div>
+                <p class="footer-desc">Nơi vẻ đẹp thăng hoa. Chúng tôi cam kết mang đến những sản phẩm mỹ phẩm chính hãng cho phái đẹp.</p>
+                <div class="social-links">
+                    <a href="#" class="social-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="social-btn"><i class="fa-brands fa-tiktok"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h3>Về chúng tôi</h3>
+                <ul class="footer-links">
+                    <li><a href="./trangchu.html">Trang chủ</a></li>
+                    <li><a href="./gioithieu.html">Giới thiệu</a></li>
+                    <li><a href="./sanpham.html">Sản phẩm</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Chính sách</h3>
+                <ul class="footer-links">
+                    <li><a href="./chinhsachbaomat.html">Chính sách bảo mật</a></li>
+                    <li><a href="./dieukhoandichvu.html" style="color: var(--accent);">Điều khoản dịch vụ</a></li>
+                    <li><a href="./huongdanmuahang.html">Hướng dẫn mua hàng</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Liên hệ</h3>
+                <div class="contact-info">
+                    <p><i class="fa-solid fa-location-dot"></i> Vĩnh Long, Việt Nam</p>
+                    <p><i class="fa-solid fa-phone"></i> 0912.345.678</p>
+                    <p><i class="fa-solid fa-envelope"></i> support@huongcosmetics.com</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © <span id="year"></span> HuongCosmetics. All rights reserved. | Thiết kế bởi Hà Duy và Kim Hương.
+        </div>
+    </div>
+</footer>
+
+<script>
+    const API_BASE = 'http://localhost:5000/api'; 
+
+    function updateAuthUI() {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        document.getElementById("loginLink").style.display = "none";
+        const user = JSON.parse(localStorage.getItem("user") || "{}");
+        document.getElementById("userActionsArea").innerHTML = `
+            ${user.isAdmin || user.quyen === 1 ? `<a href="./admin/admin.html" class="btn-admin">🛠 Quản trị</a>` : ""}
+            <a href="./nguoidung.html" class="user-chip">👤 ${user.fullname || user.username}</a>
+            <button onclick="handleLogout()" class="btn-logout">Đăng xuất</button>`;
+    }
+
+    function handleLogout() { localStorage.clear(); window.location.href = "./trangchu.html"; }
+
+    async function updateGlobalCartCount() {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        try {
+            const res = await fetch(`${API_BASE}/giohang`, { headers: { 'Authorization': `Bearer ${token}` } });
+            if (res.ok) {
+                const data = await res.json();
+                document.getElementById('cartCount').textContent = data.products?.length || 0;
+            }
+        } catch (e) {}
+    }
+
+    function handleSearch() { 
+        const q = document.getElementById('searchInput').value; 
+        if(q) window.location.href=`./sanpham.html?search=${encodeURIComponent(q)}`; 
+    }
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+    document.addEventListener("DOMContentLoaded", () => {
+        updateAuthUI();
+        updateGlobalCartCount();
+    });
+</script>
+</body>
+</html>

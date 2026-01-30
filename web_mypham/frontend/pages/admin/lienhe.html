@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hộp Thư Liên Hệ - Admin HuongCosmetics</title>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ===== 1. CẤU HÌNH GIAO DIỆN CHUNG (ĐỒNG BỘ) ===== */
+:root{
+  --bg:#faf7fb; --card:#ffffff; --muted:#7b7b8a;
+  --accent:#d63384; --accent-2:#ff6b6b;
+  --sidebar-width: 260px; --shadow: 0 4px 20px rgba(0,0,0,0.05);
+  font-family: "Inter", sans-serif;
+}
+*{box-sizing:border-box}
+body{ margin:0; min-height:100vh; background:var(--bg); color:#333; display:flex; }
+
+/* Sidebar */
+.sidebar{ position:fixed; top:0; left:0; bottom:0; width:var(--sidebar-width); background:var(--card); border-right:1px solid rgba(0,0,0,0.05); display:flex; flex-direction:column; padding:20px; z-index:100; overflow-y:auto; }
+.brand{ display:flex; align-items:center; gap:10px; margin-bottom:25px; padding-bottom:15px; border-bottom:1px solid #f0f0f0; }
+.logo{ width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:white; font-weight:800; font-size:18px; display:grid; place-items:center; }
+.brand h1{ margin:0; font-size:20px; font-weight:800; }
+.menu{ display:flex; flex-direction:column; gap:4px; flex:1; }
+.menu-label{ font-size:11px; text-transform:uppercase; color:#aaa; margin:15px 0 5px 10px; font-weight:700; }
+.menu-item{ display:flex; align-items:center; gap:14px; padding:12px 16px; text-decoration:none; color:var(--muted); font-weight:600; font-size:14px; border-radius:10px; transition:all 0.2s; }
+.menu-item:hover{ background:rgba(214,51,132,0.05); color:var(--accent); }
+.menu-item.active{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; box-shadow:0 4px 12px rgba(214,51,132,0.3); }
+.main-content{ flex:1; margin-left:var(--sidebar-width); padding:30px; }
+
+/* ===== 2. CSS RIÊNG CHO TRANG LIÊN HỆ ===== */
+.page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+.page-title { font-size:24px; font-weight:700; margin:0; }
+
+.table-container { background:var(--card); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; }
+table { width:100%; border-collapse:collapse; }
+th, td { padding:16px; text-align:left; border-bottom:1px solid #f0f0f0; }
+th { background:#f9f9f9; color:var(--muted); font-size:13px; text-transform:uppercase; font-weight:700; }
+td { font-size:14px; vertical-align:middle; }
+
+/* Contact Specific Styles */
+.contact-unread { background: #fff5f8 !important; font-weight: 600; }
+.contact-read { opacity: 0.8; }
+
+.subject-text { color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+.message-preview { font-size: 13px; color: #555; line-height: 1.4; max-width: 450px; }
+
+.badge { padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+.badge-new { background:#fee2e2; color:#dc2626; }
+.badge-seen { background:#f3f4f6; color:#6b7280; }
+
+.btn-icon { width:32px; height:32px; border-radius:8px; border:none; cursor:pointer; display:inline-grid; place-items:center; transition:0.2s; margin-right:5px; }
+.btn-check { background: #dcfce7; color: #15803d; }
+.btn-check:hover { background: #15803d; color: white; }
+.btn-delete { background:#fee2e2; color:#dc2626; }
+.btn-delete:hover { background:#dc2626; color:white; }
+
+.loading { text-align:center; padding:40px; color:var(--muted); }
+</style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">HC</div>
+      <h1>Admin</h1>
+    </div>
+
+    <nav class="menu">
+      <div class="menu-label">Quản lý</div>
+      <a href="./admin.html" class="menu-item"><i class="fa-solid fa-house"></i> <span>Tổng quan</span></a>
+      <a href="./danhmuc.html" class="menu-item"><i class="fa-solid fa-layer-group"></i> <span>Danh mục</span></a>
+      <a href="./thuonghieu.html" class="menu-item"><i class="fa-solid fa-tags"></i> <span>Thương hiệu</span></a>
+      <a href="./sanpham.html" class="menu-item"><i class="fa-solid fa-bottle-droplet"></i> <span>Sản phẩm</span></a>
+
+      <div class="menu-label">Hoạt động</div>
+      <a href="./danhgia.html" class="menu-item"><i class="fa-solid fa-star"></i> <span>Đánh giá</span></a>
+      <a href="./donhang.html" class="menu-item"><i class="fa-solid fa-bag-shopping"></i> <span>Đơn hàng</span></a>
+      <a href="./nguoidung.html" class="menu-item"><i class="fa-solid fa-users"></i> <span>Người dùng</span></a>
+      
+      <a href="./lienhe.html" class="menu-item active"><i class="fa-solid fa-envelope"></i> <span>Liên hệ</span></a>
+
+      <a href="./trinhchieu.html" class="menu-item"><i class="fa-solid fa-chalkboard"></i> <span>Trình chiếu</span></a>
+
+      <div class="menu-label">Hệ thống</div>
+      <a href="../trangchu.html" class="menu-item"><i class="fa-solid fa-arrow-up-right-from-square"></i> <span>Xem Website</span></a>
+      <a href="#" onclick="handleLogout()" class="menu-item" style="color:var(--accent-2);"><i class="fa-solid fa-right-from-bracket"></i> <span>Đăng xuất</span></a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h2 class="page-title">Hộp thư liên hệ</h2>
+      <button onclick="fetchContacts()" class="btn-icon btn-check" style="width:auto; padding:0 12px; gap:5px;">
+        <i class="fa-solid fa-rotate"></i> Làm mới
+      </button>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Khách hàng</th>
+            <th>Nội dung lời nhắn</th>
+            <th>Ngày gửi</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+          </tr>
+        </thead>
+        <tbody id="contactTableBody">
+          <tr><td colspan="5" class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải tin nhắn...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+<script>
+const API_URL = "http://localhost:5000/api/lienhe";
+const token = localStorage.getItem("token");
+
+// 1. Kiểm tra quyền Admin
+function checkAuth() {
+  const userStr = localStorage.getItem("user");
+  if (!userStr || !token) { window.location.href = "../dangnhap.html"; return null; }
+  const user = JSON.parse(userStr);
+  if (!user.isAdmin && user.quyen !== 1) {
+    alert("Bạn không có quyền truy cập!");
+    window.location.href = "../trangchu.html";
+    return null;
+  }
+  return user;
+}
+
+// 2. Tải danh sách liên hệ
+async function fetchContacts() {
+  if (!checkAuth()) return;
+  const tbody = document.getElementById("contactTableBody");
+
+  try {
+    const res = await fetch(API_URL, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error("Không thể tải dữ liệu");
+    const data = await res.json();
+    renderTable(data);
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:red">Lỗi kết nối server</td></tr>`;
+  }
+}
+
+// 3. Hiển thị bảng
+function renderTable(list) {
+  const tbody = document.getElementById("contactTableBody");
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:30px">Hộp thư đang trống.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(c => `
+    <tr class="${c.isRead ? 'contact-read' : 'contact-unread'}">
+      <td>
+        <div style="font-weight:700">${c.name}</div>
+        <div style="font-size:12px; color:var(--muted)">${c.email}</div>
+        ${c.phone ? `<div style="font-size:11px; color:#aaa">${c.phone}</div>` : ''}
+      </td>
+      <td>
+        <div class="subject-text">${c.subject}</div>
+        <div class="message-preview">${c.message}</div>
+      </td>
+      <td>${new Date(c.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}</td>
+      <td>
+        <span class="badge ${c.isRead ? 'badge-seen' : 'badge-new'}">
+          ${c.isRead ? 'ĐÃ XEM' : 'MỚI'}
+        </span>
+      </td>
+      <td>
+        <div class="action-buttons">
+          ${!c.isRead ? `
+            <button onclick="markRead('${c._id}')" class="btn-icon btn-check" title="Đánh dấu đã đọc">
+              <i class="fa-solid fa-check-double"></i>
+            </button>` : ''}
+          <button onclick="deleteContact('${c._id}')" class="btn-icon btn-delete" title="Xóa">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// 4. Đánh dấu đã đọc
+async function markRead(id) {
+  try {
+    const res = await fetch(`${API_URL}/${id}/read`, {
+      method: 'PUT',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (res.ok) fetchContacts();
+  } catch (e) { alert("Lỗi xử lý"); }
+}
+
+// 5. Xóa liên hệ
+async function deleteContact(id) {
+  if (!confirm("Bạn có chắc chắn muốn xóa tin nhắn này?")) return;
+  try {
+    const res = await fetch(`${API_URL}/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (res.ok) fetchContacts();
+  } catch (e) { alert("Lỗi khi xóa"); }
+}
+
+function handleLogout() {
+  localStorage.clear();
+  window.location.href = "../dangnhap.html";
+}
+
+document.addEventListener("DOMContentLoaded", fetchContacts);
+</script>
+
+</body>
+</html>

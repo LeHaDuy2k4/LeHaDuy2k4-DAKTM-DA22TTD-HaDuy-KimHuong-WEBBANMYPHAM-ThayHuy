@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Thanh Toán Đơn Hàng</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#faf7fb;
+ --card:#ffffff;
+ --muted:#7b7b8a;
+ --accent:#d63384; /* magenta-ish */
+ --accent-2:#ff6b6b;
+ --glass: rgba(255,255,255,0.6);
+ --shadow: 0 6px 18px rgba(22,22,40,0.08);
+ font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+ margin:0;
+ min-height: 100vh;
+ background: var(--bg);
+ color:#13131a;
+ -webkit-font-smoothing:antialiased;
+ -moz-osx-font-smoothing:grayscale;
+ line-height:1.4;
+}
+.container{max-width:1080px; margin:20px auto; padding:0 20px;}
+.checkout-grid{
+ display:grid;
+ grid-template-columns: 2fr 1fr;
+ gap:30px;
+}
+.card{background:var(--card); border-radius:14px; padding:20px; box-shadow:var(--shadow);}
+.btn{
+ padding:10px 14px;border-radius:12px;border:0;font-weight:700;cursor:pointer;
+}
+.btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; box-shadow:0 8px 24px rgba(214,51,132,0.16)}
+.muted{color:var(--muted); font-size:14px}
+
+input[type="text"], input[type="tel"], textarea{
+ width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:16px; margin-bottom:10px;
+ outline-color: var(--accent);
+}
+textarea{resize:vertical;}
+
+.payment-method{
+ display:flex; flex-direction:column; gap:10px; margin-top:15px;
+}
+.payment-method label{
+ display:flex; align-items:center; gap:10px; padding:12px; border:1px solid #ddd; border-radius:10px; cursor:pointer;
+ transition: border-color 0.2s;
+}
+.payment-method input:checked + span{
+ color:var(--accent);
+ font-weight: 600;
+}
+.payment-method input:checked + span + div {
+ font-weight: 400;
+}
+.payment-method input:checked + span::before {
+ content: '✅';
+ margin-right: 5px;
+}
+.payment-method label:has(input:checked){
+ border-color: var(--accent);
+ background: rgba(214,51,132,0.05);
+}
+
+@media (max-width:768px){
+ .checkout-grid{grid-template-columns: 1fr}
+ .order-summary{order:-1;} /* Đẩy tóm tắt lên trên mobile */
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+ <h1 style="text-align:center; color:#13131a;">🛒 Hoàn tất Đơn hàng</h1>
+ <p style="text-align:center; color:var(--muted); margin-bottom:30px;">Vui lòng kiểm tra và nhập thông tin giao hàng</p>
+
+ <div class="checkout-grid">
+ 
+ <div class="card">
+  <h2>Thông tin giao hàng & Thanh toán</h2>
+  <form id="checkoutForm">
+  
+   <h3 style="margin-top:20px; margin-bottom:10px;">Thông tin giao hàng</h3>
+   <input type="text" id="name" placeholder="Họ tên người nhận" required value="Họ tên">
+   <input type="tel" id="phone" placeholder="Số điện thoại liên hệ" required value="xxxxxxxxxx">
+   <textarea id="address" placeholder="Địa chỉ chi tiết (Số nhà, đường, Phường/Xã)" required rows="3">Địa chỉ giao hàng </textarea>
+
+   <h3 style="margin-top:25px; margin-bottom:10px;">Phương thức thanh toán</h3>
+   <div class="payment-method">
+    <label>
+     <input type="radio" name="payment" value="cod" checked>
+     <span>Thanh toán khi nhận hàng (COD)</span>
+     <div class="muted">Miễn phí thu hộ</div>
+    </label>
+    <label style="color:var(--muted);">
+     <input type="radio" name="payment" value="bank" disabled>
+     <span>Chuyển khoản Ngân hàng (Sắp ra mắt)</span>
+    </label>
+   </div>
+
+   <button type="submit" class="btn btn-primary" style="width:100%; margin-top:30px; font-size:18px;">
+    HOÀN TẤT ĐẶT HÀNG
+   </button>
+  </form>
+ </div>
+
+ <div class="card order-summary">
+  <h2>Tóm tắt Đơn hàng</h2>
+  <div id="summaryItems">   
+     </div>
+  
+  <div style="border-top:1px dashed #eee; margin-top:15px; padding-top:15px;">
+  <div style="display:flex;justify-content:space-between; margin-bottom:8px;">
+   <div class="muted">Tạm tính:</div><div id="subtotal">0 VND</div>
+  </div>
+  <div style="display:flex;justify-content:space-between; margin-bottom:8px;">
+   <div class="muted">Phí vận chuyển:</div><div id="shipping">${formatVND(30000)}</div>
+  </div>
+  <div style="display:flex;justify-content:space-between; font-size:20px; margin-top:15px;">
+   <strong>TỔNG CỘNG:</strong>
+   <strong style="color:var(--accent);" id="totalAmount">0 VND</strong>
+  </div>
+  </div>
+ </div>
+ </div>
+</div>
+
+<script>
+const PRODUCTS = [
+{id:1, title:"Serum Hyaluronic Acid 30ml", price:389000, category:"Skincare", img:"../frontend/img/sg-11134253-8259h-mgd09ca9jkll7a.webp", badge:"Bán chạy"},
+{id:2, title:"Kem chống nắng SPF50 PA+++", price:124362, category:"Skincare", img:"../frontend/img/vn-11134207-7r98o-lx7rn5wsm8yhf4.webp"},
+{id:3, title:"Son lì Velvet Rouge", price:169000, category:"Makeup", img:"../frontend/img/vn-11134207-7ra0g-m69fdimke13764.webp", badge:"Mới"},
+{id:4, title:"Phấn phủ bột ZEESEA", price:189000, category:"Makeup", img:"../frontend/img/vn-11134207-7ra0g-m7nzgseqz2r570.webp"},
+{id:5, title:"Nước Hoa Nữ Hương Lavender Garden 50ml/Chai", price:199000, category:"Fragrance", img:"../frontend/img/b20c0be6a0c9d30014ef460b288393a3.webp"},
+{id:6, title:"Sữa Rửa Mặt Dịu Nhẹ Cetaphil Gentle Skin Cleanser 500ml", price:185000, category:"Skincare", img:"../frontend/img/vn-11134207-7ras8-mczx2roamq7z60.webp"},
+{id:7, title:"Mặt nạ giấy dưỡng trắng da mụn cấp ẩm thải độc HA ", price:49000, category:"Skincare", img:"../frontend/img/sg-11134253-824hz-mf0ocbu4x4b3d8@resize_w900_nl.webp"},
+{id:8, title:"Mascara volumizing", price:47000, category:"Makeup", img:"../frontend/img/sg-11134201-7rfh4-m48emgsq4kld6b.webp"},
+{id:9, title:"Nước tẩy trang cho da dầu Nature Republic", price:222000, category:"Skincare", img:"../frontend/img/vn-11134207-7ra0g-m6p2mkxvewrc60.webp"},
+{id:10, title:"Bông Tẩy Trang Lamer", price:40000, category:"Skincare", img:"../frontend/img/sg-11134201-821eb-mgs0rp9gb1fw3a.webp"},
+];
+
+let cart = {};
+const SHIPPING_FEE = 30000;
+
+function formatVND(n){
+return n.toLocaleString('vi-VN', {style:'currency', currency:'VND'});
+}
+function getProduct(id){ return PRODUCTS.find(p=>p.id===id); }
+
+// Hàm tải giỏ hàng từ LocalStorage
+function loadCart(){
+const savedCart = localStorage.getItem('huong_cosmetics_cart');
+if(savedCart) {
+ cart = JSON.parse(savedCart);
+}
+// Nếu giỏ hàng rỗng, chuyển về trang chủ (demo)
+if(Object.keys(cart).length === 0){
+ alert('Giỏ hàng trống. Quay lại trang chủ để mua sắm.');
+ window.location.href = 'index.html';
+}
+}
+
+// Hàm render tóm tắt đơn hàng
+function renderOrderSummary(){
+const summaryItems = document.getElementById('summaryItems');
+let subtotal = 0;
+let itemsHtml = '';
+
+for(const id in cart){
+ const p = getProduct(+id);
+ const qty = cart[id];
+ if(p){
+ const lineTotal = p.price * qty;
+ subtotal += lineTotal;
+ itemsHtml += `
+  <div style="display:flex; justify-content:space-between; border-bottom:1px solid #eee; padding:10px 0;">
+   <div style="font-weight:600; flex:1;">${p.title}</div>
+   <div style="text-align:right;">
+    <div class="muted">x${qty}</div>
+    <div style="font-weight:700;">${formatVND(lineTotal)}</div>
+   </div>
+  </div>
+ `;
+ }
+}
+
+const total = subtotal + SHIPPING_FEE;
+
+summaryItems.innerHTML = itemsHtml;
+document.getElementById('subtotal').textContent = formatVND(subtotal);
+document.getElementById('totalAmount').textContent = formatVND(total);
+}
+
+// Hàm xử lý gửi đơn hàng
+document.getElementById('checkoutForm').addEventListener('submit', function(e){
+e.preventDefault();
+
+const name = document.getElementById('name').value.trim();
+const phone = document.getElementById('phone').value.trim();
+const address = document.getElementById('address').value.trim();
+const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+
+if(!name || !phone || !address){
+ alert('Vui lòng điền đầy đủ thông tin giao hàng.');
+ return;
+}
+
+// Xử lý logic đặt hàng thực tế ở đây
+console.log({cart, name, phone, address, paymentMethod});
+
+alert(`✅ Đặt hàng thành công! Đơn hàng của bạn sẽ được xử lý sớm. Tổng tiền: ${document.getElementById('totalAmount').textContent}`);
+
+// Xóa giỏ hàng và chuyển hướng về trang chủ
+localStorage.removeItem('huong_cosmetics_cart');
+window.location.href = 'index.html?orderSuccess=true';
+});
+
+// Chạy khởi tạo
+document.addEventListener('DOMContentLoaded', ()=>{
+loadCart();
+renderOrderSummary();
+document.getElementById('shipping').textContent = formatVND(SHIPPING_FEE);
+});
+</script>
+</body>
+</html>

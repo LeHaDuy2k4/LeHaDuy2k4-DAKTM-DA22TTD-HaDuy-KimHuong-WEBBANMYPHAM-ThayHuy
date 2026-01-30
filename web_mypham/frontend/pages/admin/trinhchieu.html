@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quản Lý Trình Chiếu - Admin HuongCosmetics</title>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ===== 1. CẤU HÌNH GIAO DIỆN CHUNG (COPY TỪ NGUOIDUNG.HTML) ===== */
+:root{
+  --bg:#faf7fb; --card:#ffffff; --muted:#7b7b8a;
+  --accent:#d63384; --accent-2:#ff6b6b;
+  --sidebar-width: 260px; --shadow: 0 4px 20px rgba(0,0,0,0.05);
+  font-family: "Inter", sans-serif;
+}
+*{box-sizing:border-box}
+body{ margin:0; min-height:100vh; background:var(--bg); color:#333; display:flex; }
+
+/* Sidebar */
+.sidebar{ position:fixed; top:0; left:0; bottom:0; width:var(--sidebar-width); background:var(--card); border-right:1px solid rgba(0,0,0,0.05); display:flex; flex-direction:column; padding:20px; z-index:100; overflow-y:auto; }
+.brand{ display:flex; align-items:center; gap:10px; margin-bottom:25px; padding-bottom:15px; border-bottom:1px solid #f0f0f0; }
+.logo{ width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:white; font-weight:800; font-size:18px; display:grid; place-items:center; }
+.brand h1{ margin:0; font-size:20px; font-weight:800; }
+.menu{ display:flex; flex-direction:column; gap:4px; flex:1; }
+.menu-label{ font-size:11px; text-transform:uppercase; color:#aaa; margin:15px 0 5px 10px; font-weight:700; }
+.menu-item{ display:flex; align-items:center; gap:14px; padding:12px 16px; text-decoration:none; color:var(--muted); font-weight:600; font-size:14px; border-radius:10px; transition:all 0.2s; }
+.menu-item:hover{ background:rgba(214,51,132,0.05); color:var(--accent); }
+.menu-item.active{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; box-shadow:0 4px 12px rgba(214,51,132,0.3); }
+.menu-item i{ width:20px; text-align:center; }
+.main-content{ flex:1; margin-left:var(--sidebar-width); padding:30px; }
+
+/* ===== 2. CSS RIÊNG CHO TRANG TRÌNH CHIẾU (GRID LAYOUT) ===== */
+.page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+.page-title { font-size:24px; font-weight:700; margin:0; }
+
+.btn-primary { background:var(--accent); color:white; border:none; padding:10px 20px; border-radius:8px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:8px; transition:0.2s; }
+.btn-primary:hover { opacity:0.9; transform:translateY(-1px); }
+
+/* Slide Grid */
+.slide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+.slide-card { background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); transition: transform 0.2s; position: relative; border: 1px solid #eee; }
+.slide-card:hover { transform: translateY(-5px); }
+
+.slide-img-box { width: 100%; height: 160px; background: #f0f0f0; position: relative; overflow: hidden; }
+.slide-img { width: 100%; height: 100%; object-fit: cover; }
+.order-badge { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.6); color: white; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; backdrop-filter: blur(4px); }
+
+.slide-info { padding: 16px; }
+.slide-title { font-weight: 700; font-size: 16px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slide-link { font-size: 13px; color: var(--muted); margin-bottom: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+.slide-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 15px; border-top: 1px solid #f5f5f5; }
+
+/* Status Toggle */
+.status-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.status-active { background: #d1fae5; color: #065f46; }
+.status-inactive { background: #fee2e2; color: #991b1b; }
+.status-badge:hover { opacity: 0.8; }
+
+/* Actions */
+.btn-icon { width:32px; height:32px; border-radius:8px; border:none; cursor:pointer; display:inline-grid; place-items:center; transition:0.2s; background: #fee2e2; color: #dc2626; }
+.btn-icon:hover { background: #dc2626; color: white; }
+
+.loading { text-align:center; padding:40px; color:var(--muted); grid-column: 1/-1; }
+
+/* ===== MODAL ===== */
+.modal { display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; }
+.modal.show { display:flex; }
+.modal-content { background:white; padding:30px; border-radius:16px; width:90%; max-width:500px; box-shadow:0 10px 30px rgba(0,0,0,0.2); animation: fadeIn 0.3s; }
+.form-group { margin-bottom:15px; }
+.form-group label { display:block; margin-bottom:5px; font-weight:600; font-size:14px; }
+.form-input { width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; outline:none; }
+.btn-save { width:100%; padding:12px; background:var(--accent); color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer; margin-top:10px; }
+.btn-save:hover { background:#b02a6b; }
+.close-modal { float:right; cursor:pointer; font-size:24px; color:#999; }
+.preview-box img { width: 100%; height: 180px; object-fit: cover; border-radius: 8px; margin-top: 10px; display: none; border: 1px dashed #ddd; }
+
+@keyframes fadeIn { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">HC</div>
+      <h1>Admin</h1>
+    </div>
+
+    <nav class="menu">
+      <div class="menu-label">Quản lý</div>
+      <a href="./admin.html" class="menu-item">
+        <i class="fa-solid fa-house"></i> <span>Tổng quan</span>
+      </a>
+      <a href="./danhmuc.html" class="menu-item">
+        <i class="fa-solid fa-layer-group"></i> <span>Danh mục</span>
+      </a>
+      <a href="./thuonghieu.html" class="menu-item">
+        <i class="fa-solid fa-tags"></i> <span>Thương hiệu</span>
+      </a>
+      <a href="./sanpham.html" class="menu-item">
+        <i class="fa-solid fa-bottle-droplet"></i> <span>Sản phẩm</span>
+      </a>
+            <div class="menu-label">Hoạt động</div>
+      <a href="./danhgia.html" class="menu-item">
+        <i class="fa-solid fa-star"></i> <span>Đánh giá</span>
+      </a>
+      <a href="./donhang.html" class="menu-item">
+        <i class="fa-solid fa-bag-shopping"></i> <span>Đơn hàng</span>
+      </a>
+      
+      <a href="./nguoidung.html" class="menu-item">
+        <i class="fa-solid fa-users"></i> <span>Người dùng</span>
+      </a>
+
+      <a href="./lienhe.html" class="menu-item">
+        <i class="fa-solid fa-envelope"></i> <span>Liên hệ</span>
+      </a>
+      <a href="./trinhchieu.html" class="menu-item">
+        <i class="fa-solid fa-chalkboard"></i>
+        <span>Trình chiếu</span>
+      </a>
+
+      <div class="menu-label">Hệ thống</div>
+      <a href="../trangchu.html" class="menu-item">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i> <span>Xem Website</span>
+      </a>
+      <a href="#" onclick="handleLogout()" class="menu-item" style="color:var(--accent-2);">
+        <i class="fa-solid fa-right-from-bracket"></i> <span>Đăng xuất</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    
+    <div class="page-header">
+      <h2 class="page-title">Quản lý Banner & Slide</h2>
+      <button onclick="openModal()" class="btn-primary">
+        <i class="fa-solid fa-plus"></i> Thêm Slide mới
+      </button>
+    </div>
+
+    <div class="slide-grid" id="slideContainer">
+        <div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</div>
+    </div>
+
+  </main>
+
+  <div id="slideModal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal()">&times;</span>
+      <h3 style="margin-top:0; margin-bottom:20px;">Thêm Slide Mới</h3>
+      
+      <div class="form-group">
+        <label>Tiêu đề (Không bắt buộc)</label>
+        <input type="text" id="slideTitle" class="form-input" placeholder="VD: Sale Mừng 8/3">
+      </div>
+      
+      <div class="form-group">
+        <label>Link liên kết (Khi bấm vào ảnh)</label>
+        <input type="text" id="slideLink" class="form-input" placeholder="VD: /khuyenmai.html">
+      </div>
+
+      <div class="form-group">
+        <label>Thứ tự hiển thị (Số nhỏ hiện trước)</label>
+        <input type="number" id="slideOrder" class="form-input" value="0">
+      </div>
+
+      <div class="form-group">
+        <label>Hình ảnh *</label>
+        <input type="file" id="slideImage" class="form-input" accept="image/*" onchange="previewImage(this)">
+        <div class="preview-box">
+            <img id="imgPreview" src="">
+        </div>
+      </div>
+
+      <button class="btn-save" onclick="saveSlide()">Lưu Banner</button>
+    </div>
+  </div>
+
+<script>
+// --- CẤU HÌNH API ---
+const API_URL = "http://localhost:5000/api/trinhchieu"; 
+const token = localStorage.getItem("token");
+let base64Image = "";
+
+// --- AUTH CHECK (Giống trang User) ---
+function checkAuth() {
+  const userStr = localStorage.getItem("user");
+  if (!userStr || !token) {
+    window.location.href = "../dangnhap.html";
+    return null;
+  }
+  const user = JSON.parse(userStr);
+  
+  const isAdministrator = (user.isAdmin === true) || (user.quyen === 1);
+  if (!isAdministrator) {
+    alert("Bạn không có quyền truy cập!");
+    window.location.href = "../trangchu.html";
+    return null;
+  }
+  return user;
+}
+
+// --- 1. LẤY DANH SÁCH SLIDE ---
+async function fetchSlides() {
+    if (!checkAuth()) return;
+    const container = document.getElementById("slideContainer");
+
+    try {
+        // Gọi API dành cho admin để lấy cả slide đang ẩn
+        const res = await fetch(`${API_URL}/admin`, {
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        if (!res.ok) throw new Error("Lỗi tải dữ liệu");
+
+        const slides = await res.json();
+        renderSlides(slides);
+
+    } catch (err) {
+        console.error(err);
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:red">Lỗi kết nối server</div>`;
+    }
+}
+
+// --- 2. RENDER GRID ---
+function renderSlides(slides) {
+    const container = document.getElementById("slideContainer");
+    container.innerHTML = "";
+
+    if (slides.length === 0) {
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#999">Chưa có banner nào. Hãy thêm mới!</div>`;
+        return;
+    }
+
+    slides.forEach(slide => {
+        const isActive = slide.isActive;
+        const statusClass = isActive ? "status-active" : "status-inactive";
+        const statusText = isActive ? "Đang hiện" : "Đang ẩn";
+        
+        const html = `
+            <div class="slide-card">
+                <div class="slide-img-box">
+                    <span class="order-badge">#${slide.order}</span>
+                    <img src="${slide.image}" class="slide-img" alt="${slide.title || 'Banner'}">
+                </div>
+                <div class="slide-info">
+                    <div class="slide-title" title="${slide.title}">${slide.title || "Không có tiêu đề"}</div>
+                    <a href="${slide.link || '#'}" class="slide-link" title="${slide.link}">
+                        <i class="fa-solid fa-link"></i> ${slide.link || "Không có liên kết"}
+                    </a>
+                    
+                    <div class="slide-footer">
+                        <span class="status-badge ${statusClass}" onclick="toggleStatus('${slide._id}')">
+                            <i class="fa-solid fa-circle" style="font-size:8px; margin-right:4px;"></i> ${statusText}
+                        </span>
+                        
+                        <button class="btn-icon" onclick="deleteSlide('${slide._id}')" title="Xóa">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.innerHTML += html;
+    });
+}
+
+// --- 3. XỬ LÝ ẢNH & MODAL ---
+function openModal() {
+    document.getElementById("slideModal").classList.add("show");
+    // Reset form
+    document.getElementById("slideTitle").value = "";
+    document.getElementById("slideLink").value = "";
+    document.getElementById("slideOrder").value = "0";
+    document.getElementById("slideImage").value = "";
+    document.getElementById("imgPreview").style.display = "none";
+    base64Image = "";
+}
+
+function closeModal() {
+    document.getElementById("slideModal").classList.remove("show");
+}
+
+function previewImage(input) {
+    const file = input.files[0];
+    if(file){
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            base64Image = e.target.result;
+            const img = document.getElementById("imgPreview");
+            img.src = base64Image;
+            img.style.display = "block";
+        }
+        reader.readAsDataURL(file);
+    }
+}
+
+// --- 4. CÁC CHỨC NĂNG API (ADD, DELETE, TOGGLE) ---
+
+// Thêm mới
+async function saveSlide() {
+    if(!base64Image) return alert("Vui lòng chọn hình ảnh!");
+
+    const payload = {
+        image: base64Image,
+        title: document.getElementById("slideTitle").value,
+        link: document.getElementById("slideLink").value,
+        order: Number(document.getElementById("slideOrder").value) || 0
+    };
+
+    try {
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            alert("Thêm banner thành công!");
+            closeModal();
+            fetchSlides();
+        } else {
+            alert("Lỗi khi thêm banner");
+        }
+    } catch (e) {
+        alert("Lỗi server");
+    }
+}
+
+// Xóa
+async function deleteSlide(id) {
+    if(!confirm("Bạn chắc chắn muốn xóa banner này?")) return;
+
+    try {
+        const res = await fetch(`${API_URL}/${id}`, {
+            method: "DELETE",
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+        
+        if(res.ok) {
+            fetchSlides();
+        } else {
+            alert("Xóa thất bại");
+        }
+    } catch (e) {
+        alert("Lỗi kết nối");
+    }
+}
+
+// Ẩn/Hiện
+async function toggleStatus(id) {
+    try {
+        const res = await fetch(`${API_URL}/${id}/toggle`, {
+            method: "PUT",
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+        
+        if(res.ok) {
+            fetchSlides();
+        } else {
+            alert("Không thể cập nhật trạng thái");
+        }
+    } catch (e) {
+        alert("Lỗi kết nối");
+    }
+}
+
+// --- 5. LOGOUT ---
+function handleLogout() {
+  if (confirm("Đăng xuất?")) {
+    localStorage.clear();
+    window.location.href = "../dangnhap.html";
+  }
+}
+
+// --- KHỞI CHẠY ---
+document.addEventListener("DOMContentLoaded", fetchSlides);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Lịch Sử Đánh Giá - HuongCosmetics</title>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ===== 1. CẤU HÌNH GIAO DIỆN CHUNG ===== */
+:root {
+  --bg: #faf7fb; --card: #ffffff; --text: #333333; --muted: #7b7b8a;
+  --accent: #d63384; --accent-2: #ff6b6b; --shadow: 0 6px 18px rgba(22, 22, 40, 0.08);
+  --green: #28a745; --orange: #fd7e14; --red: #dc2626;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: linear-gradient(180deg, #fff, var(--bg)); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.5; }
+
+.container { max-width: 1200px; margin: auto; padding: 0 20px; width: 100%; }
+
+/* ===== 2. TOPBAR (ĐỒNG BỘ TRANG CHỦ) ===== */
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 30px; position: sticky; top: 0; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(0, 0, 0, 0.05); z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+.brand { display: flex; gap: 12px; align-items: center; }
+.logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px; }
+.brand-info h1 { margin: 0; font-size: 22px; font-weight: 800; background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.brand-info h1 a { text-decoration: none; cursor: pointer; }
+.muted-text { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+.nav { display: flex; gap: 24px; height: 100%; align-items: center; }
+.nav-link { color: var(--muted); font-weight: 600; text-decoration: none; font-size: 15px; transition: color 0.2s; padding: 8px 0; }
+.nav-link:hover { color: var(--accent); }
+
+.actions { display: flex; gap: 16px; align-items: center; }
+.search-box { display: flex; align-items: center; background: #f1f1f1; padding: 8px 16px; border-radius: 99px; transition: all 0.2s; border: 1px solid transparent; }
+.search-box:focus-within { background: white; border-color: var(--accent); box-shadow: 0 4px 12px rgba(214, 51, 132, 0.1); }
+.search-box input { border: none; background: transparent; outline: none; font-size: 14px; width: 180px; color: var(--text); }
+.search-btn { cursor: pointer; font-size: 16px; opacity: 0.6; transition: 0.2s; }
+.search-btn:hover { opacity: 1; color: var(--accent); }
+
+.icon-btn { border: 0; background: transparent; cursor: pointer; font-size: 20px; position: relative; padding: 4px; transition: transform 0.2s; color: var(--text); }
+.icon-btn:hover { transform: scale(1.1); color: var(--accent); }
+.cart-badge { position: absolute; top: -2px; right: -4px; background: var(--accent); color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; border: 2px solid white; }
+
+.user-chip { padding: 6px 14px; border-radius: 99px; background: #f1f1f1; color: #333; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: 0.2s; }
+.user-chip:hover { background: #e0e0e0; color: var(--accent); cursor: pointer; }
+.btn-admin { background: var(--accent); color: white; text-decoration: none; font-size: 12px; padding: 4px 10px; border-radius: 20px; }
+.btn-logout { background: white; border: 1px solid #ddd; color: #555; cursor: pointer; padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 13px; margin-left: 8px; }
+.btn-logout:hover { border-color: var(--accent-2); color: var(--accent-2); }
+
+/* ===== 3. STYLE NỘI DUNG ĐÁNH GIÁ ===== */
+.review-container { max-width: 900px; margin: 40px auto; padding: 0 20px; width: 100%; flex: 1; }
+.back-link { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); text-decoration: none; font-size: 14px; margin-bottom: 20px; transition: 0.2s; }
+.back-link:hover { color: var(--accent); transform: translateX(-3px); }
+.profile-header { text-align: center; margin-bottom: 30px; }
+.profile-title { font-size: 28px; font-weight: 700; color: var(--accent); margin: 0 0 10px 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+.review-card { background: white; border-radius: 16px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 20px; display: flex; gap: 20px; border: 1px solid rgba(0,0,0,0.03); transition: 0.2s; }
+.review-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+.p-img { width: 90px; height: 90px; border-radius: 10px; object-fit: cover; border: 1px solid #eee; flex-shrink: 0; }
+.review-content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.p-name { font-weight: 700; font-size: 16px; color: var(--text); margin-bottom: 5px; text-decoration: none; }
+.stars { color: #f59e0b; font-size: 14px; margin-bottom: 8px; }
+.review-text { background: #f9f9f9; padding: 10px 15px; border-radius: 8px; font-style: italic; color: #555; font-size: 14px; border-left: 3px solid #ddd; }
+.review-date { font-size: 12px; color: #999; margin-top: 8px; }
+.action-col { display: flex; align-items: center; }
+.btn-delete { background: white; border: 1px solid var(--red); color: var(--red); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.btn-delete:hover { background: var(--red); color: white; }
+
+/* ===== FOOTER STYLE ===== */
+.main-footer {
+    background-color: white;
+    border-top: 1px solid #eee;
+    padding-top: 60px;
+    margin-top: auto; /* Đẩy footer xuống đáy nếu nội dung ngắn */
+    color: var(--text);
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+    gap: 40px;
+    padding-bottom: 40px;
+}
+
+.footer-col h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--text);
+}
+
+.footer-desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 15px;
+    margin-bottom: 20px;
+}
+
+/* Links List */
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-links li {
+    margin-bottom: 12px;
+}
+
+.footer-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.footer-links a:hover {
+    color: var(--accent);
+    padding-left: 5px; /* Hiệu ứng di chuyển nhẹ */
+}
+
+/* Contact Info */
+.contact-info p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.contact-info i {
+    color: var(--accent);
+    width: 20px;
+}
+
+/* Social Icons */
+.social-links {
+    display: flex;
+    gap: 12px;
+}
+
+.social-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f1f1f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.social-btn:hover {
+    background: var(--accent);
+    color: white;
+    transform: translateY(-3px);
+}
+
+/* Bottom Bar */
+.footer-bottom {
+    border-top: 1px solid #f0f0f0;
+    padding: 20px 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* Responsive Footer */
+@media (max-width: 768px) {
+    .footer-content {
+        grid-template-columns: 1fr; /* Chuyển thành 1 cột trên mobile */
+        gap: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">HC</div>
+    <div class="brand-info">
+      <h1 class="brand-title"><a href="./trangchu.html">HuongCosmetics</a></h1>
+      <div class="muted-text">Mỹ phẩm chính hãng • Uy tín</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <a href="./danhmuc.html" class="nav-link">Danh mục</a>
+    <a href="./sanpham.html" class="nav-link">Sản phẩm</a>
+    <a href="./thuonghieu.html" class="nav-link">Thương hiệu</a>
+    <a href="./khuyenmai.html" class="nav-link">Khuyến mãi</a>
+  </nav>
+  <div class="actions">
+    <div class="search-box">
+        <input id="searchInput" placeholder="Tìm sản phẩm..." />
+        <span class="search-btn" onclick="handleSearch()"><i class="fa-solid fa-magnifying-glass"></i></span>
+    </div>
+    <button class="icon-btn" onclick="window.location.href='./giohang.html'"><i class="fa-solid fa-cart-arrow-down"></i><span id="cartCount" class="cart-badge">0</span></button>
+    <a href="./dangnhap.html" id="loginLink" class="login-btn">Đăng nhập</a>
+    <div id="userActionsArea" style="display: flex; gap: 8px; align-items: center;"></div>
+  </div>
+</div>
+
+<div class="review-container">
+    <a href="./nguoidung.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Quay lại hồ sơ</a>
+    <div class="profile-header">
+        <h2 class="profile-title"><i class="fa-solid fa-star"></i> Lịch Sử Đánh Giá</h2>
+        <div style="color:#777;">Các nhận xét bạn đã chia sẻ về sản phẩm</div>
+    </div>
+    <div id="loadingState" style="text-align:center; padding:40px;">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size:30px; color:var(--accent);"></i>
+        <p>Đang tải dữ liệu...</p>
+    </div>
+    <div id="reviewList"></div>
+</div>
+
+<footer class="main-footer">
+    <div class="container">
+        <div class="footer-content">
+            
+            <div class="footer-col">
+                <div class="brand">
+                    <div class="logo">HC</div>
+                    <div class="brand-info">
+                        <h1 class="brand-title" style="font-size: 20px;">HuongCosmetics</h1>
+                    </div>
+                </div>
+                <p class="footer-desc">
+                    Nơi vẻ đẹp thăng hoa. Chúng tôi cam kết mang đến những sản phẩm mỹ phẩm chính hãng, an toàn và chất lượng nhất cho phái đẹp.
+                </p>
+                <div class="social-links">
+                    <a href="#" class="social-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="social-btn"><i class="fa-brands fa-tiktok"></i></a>
+                    <a href="#" class="social-btn"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h3>Về chúng tôi</h3>
+                <ul class="footer-links">
+                    <li><a href="./trangchu.html">Trang chủ</a></li>
+                    <li><a href="./gioithieu.html">Giới thiệu</a></li>
+                    <li><a href="./sanpham.html">Sản phẩm</a></li>
+                    
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Chính sách</h3>
+                <ul class="footer-links">
+                    <li><a href="./chinhsachbaomat.html">Chính sách bảo mật</a></li>
+                    <li><a href="./dieukhoangdichvu.html">Điều khoản dịch vụ</a></li>
+                  
+                    <li><a href="./huongdanmuahang.html">Hướng dẫn mua hàng</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Liên hệ</h3>
+                <div class="contact-info">
+                    <p><i class="fa-solid fa-location-dot"></i> Vĩnh Long, Việt Nam</p>
+                    <p><i class="fa-solid fa-phone"></i> 0912.345.678</p>
+                    <p><i class="fa-solid fa-envelope"></i> support@huongcosmetics.com</p>
+                    <p><i class="fa-solid fa-clock"></i> 8:00 - 22:00 (Hàng ngày)</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            © <span id="year"></span> HuongCosmetics. All rights reserved. | Thiết kế bởi Hà Duy và Kim Hương.
+        </div>
+    </div>
+
+<script>
+    const API_BASE = 'http://localhost:5000/api'; 
+    const token = localStorage.getItem("token");
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("year").textContent = new Date().getFullYear();
+        updateAuthUI();
+        syncCurrentUser();
+        updateGlobalCartCount();
+        loadMyReviews();
+    });
+
+    async function loadMyReviews() {
+        if (!token) return;
+        try {
+            const res = await fetch(`${API_BASE}/sanpham/mine/reviews`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!res.ok) throw new Error("Lỗi tải dữ liệu");
+            const reviews = await res.json();
+            renderReviews(reviews);
+        } catch (error) {
+            document.getElementById('loadingState').innerHTML = `<p style="color:red">Không thể tải lịch sử đánh giá.</p>`;
+        }
+    }
+
+    function renderReviews(reviews) {
+        document.getElementById('loadingState').style.display = 'none';
+        const container = document.getElementById('reviewList');
+        if (reviews.length === 0) {
+            container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted);"><i class="fa-regular fa-comment-dots" style="font-size:50px;"></i><h3>Chưa có đánh giá nào</h3></div>`;
+            return;
+        }
+        container.innerHTML = reviews.map(r => `
+            <div class="review-card">
+                <img src="${r.productImage || 'https://via.placeholder.com/90'}" class="p-img">
+                <div class="review-content">
+                    <a href="./chitiet.html?id=${r.productId}" class="p-name">${r.productName}</a>
+                    <div class="stars">${'<i class="fa-solid fa-star"></i>'.repeat(r.rating)}</div>
+                    <div class="review-text">"${r.comment}"</div>
+                    <span class="review-date">Ngày: ${new Date(r.createdAt).toLocaleDateString('vi-VN')}</span>
+                </div>
+                <div class="action-col"><button class="btn-delete" onclick="deleteReview('${r.productId}', '${r._id}')">Xóa</button></div>
+            </div>
+        `).join('');
+    }
+
+    async function deleteReview(productId, reviewId) {
+        if(!confirm("Xóa đánh giá này?")) return;
+        try {
+            const res = await fetch(`${API_BASE}/sanpham/mine/reviews/${productId}/${reviewId}`, {
+                method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) { alert("Đã xóa!"); loadMyReviews(); }
+        } catch (error) { alert("Lỗi kết nối"); }
+    }
+
+    function updateAuthUI() {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        document.getElementById("loginLink").style.display = "none";
+        const user = JSON.parse(localStorage.getItem("user") || "{}");
+        document.getElementById("userActionsArea").innerHTML = `
+            ${user.isAdmin || user.quyen === 1 ? `<a href="./admin/admin.html" class="btn-admin">🛠 Quản trị</a>` : ""}
+            <a href="./nguoidung.html" class="user-chip">👤 ${user.fullname || user.username}</a>
+            <button onclick="handleLogout()" class="btn-logout">Đăng xuất</button>`;
+    }
+    function handleLogout() { localStorage.clear(); window.location.href = "./trangchu.html"; }
+    async function updateGlobalCartCount() {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        try {
+            const res = await fetch(`${API_BASE}/giohang`, { headers: { 'Authorization': `Bearer ${token}` } });
+            if (res.ok) { const data = await res.json(); document.getElementById('cartCount').textContent = data.products?.length || 0; }
+        } catch (e) {}
+    }
+    async function syncCurrentUser() {
+        const token = localStorage.getItem("token");
+        const localUser = JSON.parse(localStorage.getItem("user") || "{}");
+        if (!token || !localUser._id) return;
+        try {
+            const res = await fetch(`${API_BASE}/nguoidung/${localUser._id}`, { headers: { 'Authorization': `Bearer ${token}` } });
+            if (res.ok) { localStorage.setItem("user", JSON.stringify(await res.json())); updateAuthUI(); }
+        } catch (e) {}
+    }
+    function handleSearch() { const q = document.getElementById('searchInput').value; if(q) window.location.href=`./sanpham.html?search=${encodeURIComponent(q)}`; }
+</script>
+</body>
+</html>
